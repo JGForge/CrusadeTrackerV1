@@ -179,7 +179,8 @@ export default function PostBattleWizard({
           c.failedOoo ? " [SCAR]" : ""
         }`
     ),
-  ].join("\n");
+  ].join("
+");
 
   const handleFinalize = async () => {
     setSubmitting(true);

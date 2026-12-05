@@ -4,7 +4,6 @@
 
 create extension if not exists "pgcrypto";
 
--- 1. Profiles (synced with Supabase Auth Discord OAuth metadata)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   discord_id text unique,
@@ -17,7 +16,6 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
--- 2. Campaign State (single campaign row id = 1)
 create table if not exists public.campaign_state (
   id integer primary key default 1 check (id = 1),
   campaign_name text not null default 'Armageddon Crusade — 11th Edition',
@@ -40,7 +38,6 @@ create table if not exists public.campaign_state (
   updated_at timestamptz not null default now()
 );
 
--- 3. Missions & Roll Tables
 create table if not exists public.missions (
   id uuid primary key default gen_random_uuid(),
   phase integer not null check (phase between 1 and 4),
@@ -53,7 +50,6 @@ create table if not exists public.missions (
   created_at timestamptz not null default now()
 );
 
--- 4. Crusade Forces (Order of Battle per player)
 create table if not exists public.crusade_forces (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -74,7 +70,6 @@ create table if not exists public.crusade_forces (
   updated_at timestamptz not null default now()
 );
 
--- 5. Units inside Crusade Forces
 create table if not exists public.units (
   id uuid primary key default gen_random_uuid(),
   force_id uuid not null references public.crusade_forces(id) on delete cascade,
@@ -102,7 +97,6 @@ create table if not exists public.units (
   updated_at timestamptz not null default now()
 );
 
--- 6. Matches (Pre-Game Setup, Live Realtime Companion, Post-Battle Resolution)
 create table if not exists public.matches (
   id uuid primary key default gen_random_uuid(),
   created_by uuid references public.profiles(id) on delete set null,
@@ -140,12 +134,9 @@ create table if not exists public.matches (
   updated_at timestamptz not null default now()
 );
 
--- Enable Realtime on matches and campaign_state
 alter publication supabase_realtime add table public.matches;
 alter publication supabase_realtime add table public.campaign_state;
 
--- Trigger function: sync Discord OAuth metadata into public.profiles
--- Exclusive admin check: ONLY Discord ID 860039371822596116 gets is_admin = true.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -212,7 +203,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
--- Row Level Security (RLS)
 alter table public.profiles enable row level security;
 alter table public.campaign_state enable row level security;
 alter table public.missions enable row level security;
@@ -293,7 +283,6 @@ create policy "Authenticated users can update matches"
 create policy "Creator or admin can delete matches"
   on public.matches for delete using (auth.uid() = created_by or public.is_campaign_admin());
 
--- Seed campaign_state row (id = 1)
 insert into public.campaign_state (
   id,
   campaign_name,
@@ -316,7 +305,6 @@ values (
 )
 on conflict (id) do nothing;
 
--- Seed Phase 1 Symmetrical Missions (11-32)
 insert into public.missions (phase, table_type, roll_code, name, layout, scoring_method, briefing) values
 (1, 'Symmetrical', '11', 'Total Dominion', 'Hammer and Anvil: Take and Hold / Disruption Layout', 'Mission Objectives', 'Contested ash-plains around key relay pylons; hold central and flank markers.'),
 (1, 'Symmetrical', '12', 'Empyric Distortion', 'Search and Destroy: Disruption / Priority Assets Layout', 'Mission Objectives', 'Warp rifts tear through industrial ruins, distorting sensors and objective priority.'),
@@ -328,7 +316,6 @@ insert into public.missions (phase, table_type, roll_code, name, layout, scoring
 (1, 'Symmetrical', '32', 'Seal the Rifts', 'Sweeping Engagement Layout', 'Mission Objectives', 'Close dimensional tears before Unbound Adversaries pour into reality.')
 on conflict do nothing;
 
--- Seed Phase 2 Table A (11-32) & Table B (11-13)
 insert into public.missions (phase, table_type, roll_code, name, layout, scoring_method, briefing) values
 (2, 'Table A', '11', 'Total Dominion', 'Hammer and Anvil Layout', 'Mission Objectives', 'Escalating Phase 2 clash over symmetrical objective zones.'),
 (2, 'Table A', '12', 'Empyric Distortion', 'Search and Destroy Layout', 'Mission Objectives', 'Warp distortion intensifies across priority asset sites.'),
@@ -343,7 +330,6 @@ insert into public.missions (phase, table_type, roll_code, name, layout, scoring
 (2, 'Table B', '13', 'Breakout', 'Asymmetrical Narrative Layout (Phase 2)', 'Narrative Asymmetrical', 'Encircled strike force fights to punch through an enemy cordon.')
 on conflict do nothing;
 
--- Seed Phase 3 Table A (11-32) & Table B (11-13, 21-23)
 insert into public.missions (phase, table_type, roll_code, name, layout, scoring_method, briefing) values
 (3, 'Table A', '11', 'Total Dominion', 'Hammer and Anvil Layout', 'Mission Objectives', 'Major planetary assault over symmetrical objectives.'),
 (3, 'Table A', '12', 'Empyric Distortion', 'Search and Destroy Layout', 'Mission Objectives', 'Severe empyric distortion across the warzone.'),
@@ -361,7 +347,6 @@ insert into public.missions (phase, table_type, roll_code, name, layout, scoring
 (3, 'Table B', '23', 'Veil Between Worlds', 'Asymmetrical Narrative Layout (Phase 3)', 'Narrative Asymmetrical', 'Battle along a thinning boundary between realspace and the Warp.')
 on conflict do nothing;
 
--- Seed Phase 4 Table A (11-32) & Table B (11-13, 21-23, 31-32)
 insert into public.missions (phase, table_type, roll_code, name, layout, scoring_method, briefing) values
 (4, 'Table A', '11', 'Total Dominion', 'Hammer and Anvil Layout', 'Mission Objectives', 'Full-scale war over symmetrical objective sectors.'),
 (4, 'Table A', '12', 'Empyric Distortion', 'Search and Destroy Layout', 'Mission Objectives', 'Cataclysmic warp distortion across the sector.'),
