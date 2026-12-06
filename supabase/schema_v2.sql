@@ -1,9 +1,8 @@
--- Armageddon Crusade Tracker v2.3 Migration & Schema
+-- Armageddon Crusade Tracker v2.4 Migration & Schema
 -- Safe for existing CrusadeTrackerv1 tables using either user_id or owner_id
 
 create extension if not exists "uuid-ossp";
 
--- 1. Profiles
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   discord_username text,
@@ -20,7 +19,6 @@ alter table public.profiles add column if not exists avatar_url text;
 alter table public.profiles add column if not exists alliance text default 'Gatebreakers';
 alter table public.profiles add column if not exists is_admin boolean default false;
 
--- 2. Crusade Forces (ensure user_id & owner_id exist if table already existed)
 create table if not exists public.crusade_forces (
   id uuid primary key default uuid_generate_v4(),
   user_id uuid references auth.users(id) on delete cascade,
@@ -76,7 +74,6 @@ update public.crusade_forces
 set user_id = coalesce(user_id, owner_id),
     owner_id = coalesce(owner_id, user_id);
 
--- 3. Crusade Units
 create table if not exists public.crusade_units (
   id uuid primary key default uuid_generate_v4(),
   force_id uuid not null references public.crusade_forces(id) on delete cascade,
@@ -100,7 +97,6 @@ create table if not exists public.crusade_units (
   created_at timestamptz default now()
 );
 
--- 4. Campaign State & Strategic Tiles
 create table if not exists public.campaign_tiles (
   id text primary key,
   name text not null,
@@ -116,7 +112,6 @@ insert into public.campaign_tiles (id, name, controlling_alliance, effect_text) 
 ('crash_landing', 'Crash Landing', 'Gatebreakers', 'Controlling Alliance unit ranking up in a Crash Landing battle also gains a Relic (Phase 2 max 2/player, Phase 3 max 1/player).')
 on conflict (id) do nothing;
 
--- 5. Hellscape Rules
 create table if not exists public.hellscape_rules (
   id uuid primary key default uuid_generate_v4(),
   title text not null,
@@ -125,7 +120,6 @@ create table if not exists public.hellscape_rules (
   created_at timestamptz default now()
 );
 
--- 6. Armageddon Missions (with Table, Number, Allowed Phases, and Layout Image)
 create table if not exists public.missions (
   id uuid primary key default uuid_generate_v4(),
   table_name text not null default 'Table A',
@@ -146,7 +140,6 @@ alter table public.missions add column if not exists layout_image_url text;
 alter table public.missions add column if not exists briefing text;
 alter table public.missions add column if not exists allowed_phases int[] not null default '{1,2,3,4}';
 
--- 7. Core & Faction-Specific Crusade Rules / Agendas / Battle Honours
 create table if not exists public.faction_crusade_entries (
   id uuid primary key default uuid_generate_v4(),
   faction text not null default 'Core Armageddon',
@@ -158,7 +151,6 @@ create table if not exists public.faction_crusade_entries (
   created_at timestamptz default now()
 );
 
--- 8. Matches (Unique slug/code, persistent hotseat toggle, declared agendas, scores)
 create table if not exists public.matches (
   id uuid primary key default uuid_generate_v4(),
   match_code text unique not null,
@@ -209,7 +201,6 @@ where match_code is null;
 alter table public.matches alter column match_code set not null;
 create unique index if not exists matches_match_code_idx on public.matches (match_code);
 
--- Enable Realtime on matches
 do $$
 begin
   alter publication supabase_realtime add table public.matches;
@@ -217,7 +208,6 @@ exception when others then
   null;
 end $$;
 
--- Enable RLS
 alter table public.profiles enable row level security;
 alter table public.crusade_forces enable row level security;
 alter table public.crusade_units enable row level security;
@@ -261,7 +251,6 @@ as $$
     );
 $$;
 
--- RLS Policies
 drop policy if exists "Profiles readable by authenticated" on public.profiles;
 create policy "Profiles readable by authenticated" on public.profiles
   for select using (auth.role() = 'authenticated');

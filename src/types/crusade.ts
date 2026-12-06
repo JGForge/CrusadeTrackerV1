@@ -9,6 +9,19 @@ export interface Profile {
   is_admin: boolean;
 }
 
+export interface CampaignState {
+  id?: number;
+  campaign_name?: string;
+  current_phase?: number;
+  final_conflict_active?: boolean;
+  munitorium_owner?: Alliance | null;
+  comms_center_owner?: Alliance | null;
+  launch_tower_owner?: Alliance | null;
+  crash_landing_owner?: Alliance | null;
+  hellscape_rules?: unknown[];
+  agendas?: unknown[];
+}
+
 export interface CrusadeForce {
   id: string;
   user_id?: string;
