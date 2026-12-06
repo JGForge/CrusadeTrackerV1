@@ -55,6 +55,10 @@ export interface CrusadeForce {
   losses: number;
   battles_played: number;
   faction_notes: string | null;
+  endeavors?: ForceEndeavor[];
+  oathsworn_campaign?: ForceOathswornCampaign | null;
+  narrative_notes?: string | null;
+  created_at?: string;
 }
 
 export interface HonourOrRelic {
