@@ -47,43 +47,63 @@ const DEFAULT_CAMPAIGN_STATE: CampaignState = {
 };
 
 export default async function HomePage() {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  let userId: string | null = null;
+  let userEmail: string | null = null;
   let profile: Profile | null = null;
-  if (user) {
-    const { data: profData } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
-    if (profData) {
-      profile = profData as Profile;
-    }
-  }
+  let campaignState: CampaignState = DEFAULT_CAMPAIGN_STATE;
+  let missions: MissionRecord[] = [];
+  let forces: CrusadeForce[] = [];
+  let units: UnitRecord[] = [];
+  let matches: MatchRecord[] = [];
 
-  const [{ data: csData }, { data: mData }, { data: fData }, { data: uData }, { data: matchData }] =
-    await Promise.all([
-      supabase.from("campaign_state").select("*").eq("id", 1).single(),
-      supabase.from("missions").select("*").order("phase").order("roll_code"),
-      supabase.from("crusade_forces").select("*").order("created_at", { ascending: false }),
-      supabase.from("units").select("*").order("created_at", { ascending: false }),
-      supabase.from("matches").select("*").order("created_at", { ascending: false }),
-    ]);
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    userId = user?.id ?? null;
+    userEmail = user?.email ?? null;
+
+    if (user) {
+      const { data: profData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (profData) {
+        profile = profData as Profile;
+      }
+    }
+
+    const [{ data: csData }, { data: mData }, { data: fData }, { data: uData }, { data: matchData }] =
+      await Promise.all([
+        supabase.from("campaign_state").select("*").eq("id", 1).single(),
+        supabase.from("missions").select("*").order("phase").order("roll_code"),
+        supabase.from("crusade_forces").select("*").order("created_at", { ascending: false }),
+        supabase.from("units").select("*").order("created_at", { ascending: false }),
+        supabase.from("matches").select("*").order("created_at", { ascending: false }),
+      ]);
+
+    if (csData) campaignState = csData as CampaignState;
+    if (mData) missions = mData as MissionRecord[];
+    if (fData) forces = fData as CrusadeForce[];
+    if (uData) units = uData as UnitRecord[];
+    if (matchData) matches = matchData as MatchRecord[];
+  } catch {
+    // Fallback to clean initial state if Supabase is unconfigured or schema not yet applied
+  }
 
   return (
     <CrusadeAppClient
-      initialUserId={user?.id ?? null}
-      initialUserEmail={user?.email ?? null}
+      initialUserId={userId}
+      initialUserEmail={userEmail}
       initialProfile={profile}
-      initialCampaignState={(csData as CampaignState) ?? DEFAULT_CAMPAIGN_STATE}
-      initialMissions={(mData as MissionRecord[]) ?? []}
-      initialForces={(fData as CrusadeForce[]) ?? []}
-      initialUnits={(uData as UnitRecord[]) ?? []}
-      initialMatches={(matchData as MatchRecord[]) ?? []}
+      initialCampaignState={campaignState}
+      initialMissions={missions}
+      initialForces={forces}
+      initialUnits={units}
+      initialMatches={matches}
     />
   );
 }
