@@ -197,7 +197,24 @@ function extractUnitDetails(sel: RawSelection, idToNameMap: Map<string, string>)
 
   const totalPts = basePts > 0 ? basePts + nestedPts : nestedPts;
   const clampedXp = clampUnitXp(xp, categories);
-  const rank = calculateRank(clampedXp, categories);
+
+  // Prefer rank embedded in New Recruit unit names, e.g. "Allarus Custodians (Blooded)"
+  const RANK_ORDER = [
+    "Legendary",
+    "Heroic",
+    "Battle-hardened",
+    "Blooded",
+    "Battle-ready",
+  ] as const;
+  const nameForRank = `${sel.name ?? ""} ${sel.customName ?? ""}`;
+  let rankFromName: string | null = null;
+  for (const r of RANK_ORDER) {
+    if (nameForRank.toLowerCase().includes(`(${r.toLowerCase()})`)) {
+      rankFromName = r;
+      break;
+    }
+  }
+  const rank = (rankFromName as CrusadeRank) || calculateRank(clampedXp, categories);
 
   let attachedToId: string | null = null;
   let attachedToName: string | null = null;
