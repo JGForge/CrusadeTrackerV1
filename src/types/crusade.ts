@@ -1,7 +1,19 @@
 export type Alliance = "Gatebreakers" | "Marauders" | "Desecrators";
 
+export type ScoringMode = "fixed" | "tactical" | "primary" | string;
+
+export type ActiveTab =
+  | "overview"
+  | "forces"
+  | "setup"
+  | "live"
+  | "postbattle"
+  | "admin";
+
 export interface Profile {
   id: string;
+  /** Primary display field used by SPA components */
+  display_name?: string | null;
   discord_username: string | null;
   discord_id: string | null;
   avatar_url: string | null;
@@ -40,14 +52,21 @@ export interface CrusadeForce {
   user_id?: string;
   owner_id: string;
   name: string;
+  force_name?: string;
   faction: string;
   subfaction: string | null;
   alliance: Alliance;
   detachments: string[];
   detachment_points: number;
   supply_limit: number;
+  /** Canonical column in schema_v2 */
   rp_bank: number;
+  /** Alias used by SPA ForceManager / PostBattleWizard */
+  requisition_points?: number;
+  /** Canonical column */
   wins: number;
+  /** Alias used by SPA components */
+  victories?: number;
   losses: number;
   battles_played: number;
   faction_notes: string | null;
@@ -65,7 +84,11 @@ export interface CrusadeUnit {
   name: string;
   unit_type: string;
   faction_keywords: string[];
+  /** Alias used by SPA components */
+  keywords?: string[];
   points: number;
+  /** Alias used by SPA components */
+  total_pts?: number;
   xp: number;
   rank: string;
   crusade_points: number;
@@ -75,11 +98,15 @@ export interface CrusadeUnit {
   is_epic_hero: boolean;
   is_titanic: boolean;
   is_unbound_adversary: boolean;
-  battle_honours: HonourOrRelic[];
-  battle_scars: HonourOrRelic[];
-  relics: HonourOrRelic[];
+  /** SPA components sometimes treat honours as string[] */
+  battle_honours: HonourOrRelic[] | string[];
+  battle_scars: HonourOrRelic[] | string[];
+  relics: HonourOrRelic[] | string[];
   equipment_notes: string | null;
 }
+
+/** Alias preferred by SPA components (ForceManager, PostBattleWizard, etc.) */
+export type UnitRecord = CrusadeUnit;
 
 export interface MissionRecord {
   id: string;
@@ -90,6 +117,9 @@ export interface MissionRecord {
   layout_image_url: string | null;
   briefing: string | null;
   allowed_phases: number[];
+  /** Optional roll code used by mission roller */
+  roll_code?: string;
+  phase?: number;
 }
 
 export interface FactionCrusadeEntry {
@@ -106,6 +136,29 @@ export interface LiveUnitTracker {
   warp: number;
   kills: number;
   destroyed: boolean;
+}
+
+/** Richer live-unit shape used by LiveTableCompanion */
+export interface LiveUnitState {
+  unitId: string;
+  name?: string;
+  warpCounters: number;
+  kills: number;
+  destroyed: boolean;
+  isUnboundAdversary?: boolean;
+  forceSide?: "attacker" | "defender";
+}
+
+export interface MatchLiveState {
+  units: Record<string, LiveUnitState>;
+  attackerPrimary: number;
+  attackerSecondary: number;
+  defenderPrimary: number;
+  defenderSecondary: number;
+  attackerCp: number;
+  defenderCp: number;
+  events?: string[];
+  hotseatEnabled?: boolean;
 }
 
 export interface MatchRecord {
@@ -134,6 +187,10 @@ export interface MatchRecord {
   defender_primary: number;
   defender_secondary: number;
   unit_live_state: Record<string, LiveUnitTracker>;
+  /** SPA live table shape */
+  live_state?: MatchLiveState | null;
+  scoring_mode?: ScoringMode | null;
   battle_log: string[];
   victor_force_id: string | null;
+  created_at?: string;
 }

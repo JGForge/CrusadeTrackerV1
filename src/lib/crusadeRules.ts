@@ -1,9 +1,36 @@
-import { CrusadeUnit } from "@/types/crusade";
+import { Alliance, CrusadeUnit } from "@/types/crusade";
 
 export const EXCLUSIVE_ADMIN_DISCORD_ID =
   process.env.ADMIN_DISCORD_ID ||
   process.env.NEXT_PUBLIC_ADMIN_DISCORD_ID ||
   "860039371822596116";
+
+/** Campaign alliances for Armageddon territory play. */
+export const ALLIANCES: {
+  name: Alliance;
+  subtitle: string;
+  badgeClass: string;
+  colorClass: string;
+}[] = [
+  {
+    name: "Gatebreakers",
+    subtitle: "Imperium Adjacent",
+    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+    colorClass: "bg-amber-500/10 border-amber-500/50 text-amber-200",
+  },
+  {
+    name: "Marauders",
+    subtitle: "Xenos Adjacent",
+    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+    colorClass: "bg-emerald-500/10 border-emerald-500/50 text-emerald-200",
+  },
+  {
+    name: "Desecrators",
+    subtitle: "Heretic Adjacent",
+    badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+    colorClass: "bg-rose-500/10 border-rose-500/50 text-rose-200",
+  },
+];
 
 export const RANK_THRESHOLDS = [
   { rank: "Battle-ready", minXp: 0 },
@@ -13,12 +40,86 @@ export const RANK_THRESHOLDS = [
   { rank: "Legendary", minXp: 51 },
 ];
 
+/** Phase points caps. Final Conflict overrides to 3000. */
+export function getActivePointsLimit(
+  phase: number,
+  finalConflictActive: boolean
+): number {
+  if (finalConflictActive) return 3000;
+  if (phase <= 1) return 1000;
+  if (phase === 2) return 1500;
+  if (phase >= 3) return 2000;
+  return 1000;
+}
+
 export function getRankForXp(xp: number): string {
   let current = "Battle-ready";
   for (const tier of RANK_THRESHOLDS) {
     if (xp >= tier.minXp) current = tier.rank;
   }
   return current;
+}
+
+/**
+ * Rank from XP. Keywords reserved for future character/epic-hero specials.
+ */
+export function calculateRank(xp: number, _keywords: string[] = []): string {
+  return getRankForXp(xp);
+}
+
+/** Soft cap on unit XP (Legendary threshold + buffer). */
+export function clampUnitXp(xp: number, _keywords: string[] = []): number {
+  return Math.max(0, Math.min(xp, 75));
+}
+
+/**
+ * Crusade Points from battle honours / relics.
+ * Simple 1 CP per honour + 1 per relic; keywords reserved for future rules.
+ */
+export function calculateUnitCrusadePoints(
+  honours: string[] | { title?: string }[],
+  _keywords: string[] = [],
+  relicCount = 0
+): number {
+  const honourCount = Array.isArray(honours) ? honours.length : 0;
+  return honourCount + Math.max(0, relicCount);
+}
+
+/** Fresh Recruits RP cost scales with existing honours (min 1). */
+export function freshRecruitsCostFromHonours(honourCount: number): number {
+  return Math.max(1, 1 + Math.floor(Math.max(0, honourCount) / 2));
+}
+
+/** VP cap by scoring mode used on the live table. */
+export function getVpCapForMode(mode?: string | null): number {
+  if (!mode) return 100;
+  const m = mode.toLowerCase();
+  if (m.includes("fixed") || m.includes("primary")) return 50;
+  if (m.includes("tactical")) return 40;
+  return 100;
+}
+
+/** Unbound Adversary warp control threshold. */
+export function isUnboundControlledByWarp(warpCounters: number): boolean {
+  return warpCounters >= 3;
+}
+
+/**
+ * Crusade Blessing CP bonus for the underdog force at match setup.
+ * Returns extra CP the lower-CP force may start with.
+ */
+export function calculateCrusadeBlessing(
+  attackerCp: number,
+  defenderCp: number
+): { attackerBonus: number; defenderBonus: number } {
+  const diff = attackerCp - defenderCp;
+  if (Math.abs(diff) < 5) {
+    return { attackerBonus: 0, defenderBonus: 0 };
+  }
+  if (diff > 0) {
+    return { attackerBonus: 0, defenderBonus: Math.min(2, Math.floor(diff / 10) || 1) };
+  }
+  return { attackerBonus: Math.min(2, Math.floor(-diff / 10) || 1), defenderBonus: 0 };
 }
 
 export function generateMatchCode(): string {
