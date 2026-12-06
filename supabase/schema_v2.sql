@@ -1,4 +1,4 @@
--- Armageddon Crusade Tracker v2 Migration & Schema
+-- Armageddon Crusade Tracker v2.3 Migration & Schema
 -- Safe for existing CrusadeTrackerv1 tables using either user_id or owner_id
 
 create extension if not exists "uuid-ossp";
@@ -13,6 +13,12 @@ create table if not exists public.profiles (
   is_admin boolean default false,
   created_at timestamptz default now()
 );
+
+alter table public.profiles add column if not exists discord_username text;
+alter table public.profiles add column if not exists discord_id text;
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists alliance text default 'Gatebreakers';
+alter table public.profiles add column if not exists is_admin boolean default false;
 
 -- 2. Crusade Forces (ensure user_id & owner_id exist if table already existed)
 create table if not exists public.crusade_forces (
@@ -36,8 +42,17 @@ create table if not exists public.crusade_forces (
 
 alter table public.crusade_forces add column if not exists user_id uuid references auth.users(id) on delete cascade;
 alter table public.crusade_forces add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+alter table public.crusade_forces add column if not exists name text;
+alter table public.crusade_forces add column if not exists subfaction text;
+alter table public.crusade_forces add column if not exists detachments text[] default '{}';
+alter table public.crusade_forces add column if not exists detachment_points int default 0;
+alter table public.crusade_forces add column if not exists supply_limit int default 1000;
+alter table public.crusade_forces add column if not exists rp_bank int default 5;
+alter table public.crusade_forces add column if not exists wins int default 0;
+alter table public.crusade_forces add column if not exists losses int default 0;
+alter table public.crusade_forces add column if not exists battles_played int default 0;
+alter table public.crusade_forces add column if not exists faction_notes text;
 
--- Keep user_id and owner_id synced on insert/update
 create or replace function public.sync_force_owner_cols()
 returns trigger
 language plpgsql
@@ -94,6 +109,13 @@ create table if not exists public.campaign_tiles (
   updated_at timestamptz default now()
 );
 
+insert into public.campaign_tiles (id, name, controlling_alliance, effect_text) values
+('munitorium', 'Munitorium', 'Gatebreakers', 'Controlling Alliance uses Rearm and Resupply for 0 RP.'),
+('comms_center', 'Comms Center', 'Marauders', 'Controlling Alliance gains +1 extra RP every 2 battles.'),
+('launch_tower', 'Launch Tower', 'Desecrators', 'Challenge non-Hive/non-Named tiles without adjacency. Loss auto-fails destroyed Attacker Out of Action tests & forces surviving Attacker units to test.'),
+('crash_landing', 'Crash Landing', 'Gatebreakers', 'Controlling Alliance unit ranking up in a Crash Landing battle also gains a Relic (Phase 2 max 2/player, Phase 3 max 1/player).')
+on conflict (id) do nothing;
+
 -- 5. Hellscape Rules
 create table if not exists public.hellscape_rules (
   id uuid primary key default uuid_generate_v4(),
@@ -118,6 +140,7 @@ create table if not exists public.missions (
 
 alter table public.missions add column if not exists table_name text not null default 'Table A';
 alter table public.missions add column if not exists mission_number text not null default '1';
+alter table public.missions add column if not exists title text;
 alter table public.missions add column if not exists layout_name text;
 alter table public.missions add column if not exists layout_image_url text;
 alter table public.missions add column if not exists briefing text;
@@ -164,9 +187,20 @@ create table if not exists public.matches (
 );
 
 alter table public.matches add column if not exists match_code text;
+alter table public.matches add column if not exists mission_snapshot jsonb;
 alter table public.matches add column if not exists attacker_agendas jsonb default '[]'::jsonb;
 alter table public.matches add column if not exists defender_agendas jsonb default '[]'::jsonb;
 alter table public.matches add column if not exists hotseat_enabled boolean not null default true;
+alter table public.matches add column if not exists attacker_cp int not null default 0;
+alter table public.matches add column if not exists defender_cp int not null default 0;
+alter table public.matches add column if not exists attacker_primary int not null default 0;
+alter table public.matches add column if not exists attacker_secondary int not null default 0;
+alter table public.matches add column if not exists defender_primary int not null default 0;
+alter table public.matches add column if not exists defender_secondary int not null default 0;
+alter table public.matches add column if not exists unit_live_state jsonb default '{}'::jsonb;
+alter table public.matches add column if not exists battle_log jsonb default '[]'::jsonb;
+alter table public.matches add column if not exists victor_force_id uuid references public.crusade_forces(id) on delete set null;
+alter table public.matches add column if not exists completed_at timestamptz;
 
 update public.matches
 set match_code = 'arm-' || substr(replace(id::text, '-', ''), 1, 6)
@@ -174,6 +208,14 @@ where match_code is null;
 
 alter table public.matches alter column match_code set not null;
 create unique index if not exists matches_match_code_idx on public.matches (match_code);
+
+-- Enable Realtime on matches
+do $$
+begin
+  alter publication supabase_realtime add table public.matches;
+exception when others then
+  null;
+end $$;
 
 -- Enable RLS
 alter table public.profiles enable row level security;
@@ -185,7 +227,6 @@ alter table public.missions enable row level security;
 alter table public.faction_crusade_entries enable row level security;
 alter table public.matches enable row level security;
 
--- Helper function: check if current user is admin
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -198,7 +239,6 @@ as $$
   );
 $$;
 
--- Helper function: check if force is linked to current user via user_id/owner_id or a shared match
 create or replace function public.can_view_force(target_force_id uuid)
 returns boolean
 language sql
@@ -250,7 +290,6 @@ drop policy if exists "Units write via visible force" on public.crusade_units;
 create policy "Units write via visible force" on public.crusade_units
   for all using (public.can_view_force(force_id));
 
--- Public/Authenticated read on campaign metadata; admin write
 drop policy if exists "Read campaign_tiles" on public.campaign_tiles;
 create policy "Read campaign_tiles" on public.campaign_tiles for select using (true);
 drop policy if exists "Admin write campaign_tiles" on public.campaign_tiles;

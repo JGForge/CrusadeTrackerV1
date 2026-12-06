@@ -64,7 +64,6 @@ export function TopNavShell() {
       {!navCollapsed && (
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Brand */}
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-sm">
                 11E
@@ -84,7 +83,6 @@ export function TopNavShell() {
               </div>
             </div>
 
-            {/* Right Controls: Admin View Toggle + Auth */}
             <div className="flex items-center gap-2 sm:gap-3">
               {isActualAdmin && (
                 <button
@@ -108,7 +106,7 @@ export function TopNavShell() {
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-100">
                       <span>{profile.discord_username || "Commander"}</span>
                       {effectiveAdmin && (
-                        <span className="px-1.5 py-0.2 text-[10px] font-bold rounded bg-amber-500 text-zinc-950">
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500 text-zinc-950">
                           ADMIN
                         </span>
                       )}
@@ -137,7 +135,6 @@ export function TopNavShell() {
             </div>
           </div>
 
-          {/* Navigation Links */}
           <nav className="flex flex-wrap items-center gap-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -161,7 +158,6 @@ export function TopNavShell() {
         </div>
       )}
 
-      {/* Slim Collapse / Expand Strip for Mobile & Desktop */}
       <button
         type="button"
         onClick={() => setNavCollapsed(!navCollapsed)}

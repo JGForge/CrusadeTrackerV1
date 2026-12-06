@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Plus, Shield, ChevronRight, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +17,7 @@ export default function ForcesDirectoryPage() {
   const [alliance, setAlliance] = useState<Alliance>("Gatebreakers");
   const [creating, setCreating] = useState(false);
 
-  const loadForces = async () => {
+  const loadForces = useCallback(async () => {
     const [{ data: forceData }, { data: matchData }] = await Promise.all([
       supabase.from("crusade_forces").select("*").order("created_at", { ascending: true }),
       supabase.from("matches").select("attacker_force_id, defender_force_id"),
@@ -25,7 +25,9 @@ export default function ForcesDirectoryPage() {
 
     const allForces = (forceData || []) as CrusadeForce[];
     const myIds = new Set(
-      allForces.filter((f) => profile && f.owner_id === profile.id).map((f) => f.id)
+      allForces
+        .filter((f) => profile && (f.user_id === profile.id || f.owner_id === profile.id))
+        .map((f) => f.id)
     );
 
     const linked = new Set<string>(myIds);
@@ -37,24 +39,23 @@ export default function ForcesDirectoryPage() {
     });
     setLinkedForceIds(linked);
 
-    // Hide unlinked opponent forces unless effectiveAdmin (Admin View ON)
     const visible = effectiveAdmin
       ? allForces
       : allForces.filter((f) => linked.has(f.id));
 
     setForces(visible);
-  };
+  }, [supabase, profile, effectiveAdmin]);
 
   useEffect(() => {
     loadForces();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, effectiveAdmin]);
+  }, [loadForces]);
 
   const handleCreateForce = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile || !name.trim()) return;
     setCreating(true);
     await supabase.from("crusade_forces").insert({
+      user_id: profile.id,
       owner_id: profile.id,
       name: name.trim(),
       faction: faction.trim(),
@@ -116,7 +117,7 @@ export default function ForcesDirectoryPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {forces.map((f) => {
-          const isMine = profile && f.owner_id === profile.id;
+          const isMine = profile && (f.user_id === profile.id || f.owner_id === profile.id);
           return (
             <Link
               key={f.id}

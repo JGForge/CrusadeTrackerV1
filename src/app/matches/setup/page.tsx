@@ -114,7 +114,6 @@ export default function MatchSetupPage() {
 
   return (
     <div className="space-y-5">
-      {/* Stepper Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
           { id: 1, label: "1. Roles & Forces" },
@@ -136,7 +135,6 @@ export default function MatchSetupPage() {
         ))}
       </div>
 
-      {/* Step 1: Roles & Forces */}
       {step === 1 && (
         <div className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
           <h1 className="text-lg font-bold text-zinc-100">1. Match Roles & Campaign Phase</h1>
@@ -211,7 +209,6 @@ export default function MatchSetupPage() {
         </div>
       )}
 
-      {/* Step 2: Mission Roller with Layout Image */}
       {step === 2 && (
         <div className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -253,9 +250,9 @@ export default function MatchSetupPage() {
                 <p className="text-xs text-zinc-300 leading-relaxed">{rolledMission.briefing}</p>
               )}
 
-              {/* Mission Layout Image */}
               {rolledMission.layout_image_url ? (
                 <div className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={rolledMission.layout_image_url}
                     alt={`${rolledMission.title} Deployment Layout`}
@@ -296,7 +293,6 @@ export default function MatchSetupPage() {
         </div>
       )}
 
-      {/* Step 3: Declare Agendas (Mission Scoring only — 11e Cards & Tandem removed) */}
       {step === 3 && (
         <div className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-5">
           <div>
@@ -307,7 +303,6 @@ export default function MatchSetupPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Attacker Agendas */}
             <div className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-2.5">
               <h3 className="text-sm font-bold text-amber-400">
                 Attacker Agendas — {attackerForce?.name} ({attackerAgendas.length}/2)
@@ -341,7 +336,6 @@ export default function MatchSetupPage() {
               })}
             </div>
 
-            {/* Defender Agendas */}
             <div className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-2.5">
               <h3 className="text-sm font-bold text-sky-400">
                 Defender Agendas — {defenderForce?.name} ({defenderAgendas.length}/2)

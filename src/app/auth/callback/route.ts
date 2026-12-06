@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { EXCLUSIVE_ADMIN_DISCORD_ID } from "@/lib/crusadeRules";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -19,8 +20,8 @@ export async function GET(request: Request) {
         data.user.email;
       const avatar = data.user.user_metadata?.avatar_url || null;
       const isAdmin =
-        Boolean(process.env.ADMIN_DISCORD_ID) &&
-        discordId === process.env.ADMIN_DISCORD_ID;
+        Boolean(EXCLUSIVE_ADMIN_DISCORD_ID) &&
+        discordId === EXCLUSIVE_ADMIN_DISCORD_ID;
 
       await supabase.from("profiles").upsert({
         id: data.user.id,

@@ -1,5 +1,10 @@
 import { CrusadeUnit } from "@/types/crusade";
 
+export const EXCLUSIVE_ADMIN_DISCORD_ID =
+  process.env.ADMIN_DISCORD_ID ||
+  process.env.NEXT_PUBLIC_ADMIN_DISCORD_ID ||
+  "860039371822596116";
+
 export const RANK_THRESHOLDS = [
   { rank: "Battle-ready", minXp: 0 },
   { rank: "Blooded", minXp: 6 },
@@ -28,8 +33,12 @@ export function generateMatchCode(): string {
 export function unitMatchesFilter(unit: CrusadeUnit, filter: string): boolean {
   if (!filter || filter === "Any") return true;
   const f = filter.toLowerCase();
-  if (f === "character") return unit.unit_type.toLowerCase().includes("character") || unit.is_warlord;
-  if (f === "titanic") return unit.is_titanic || unit.unit_type.toLowerCase().includes("titanic");
+  if (f === "character") {
+    return unit.unit_type.toLowerCase().includes("character") || unit.is_warlord;
+  }
+  if (f === "titanic") {
+    return unit.is_titanic || unit.unit_type.toLowerCase().includes("titanic");
+  }
   if (f === "vehicle") return unit.unit_type.toLowerCase().includes("vehicle");
   if (f === "monster") return unit.unit_type.toLowerCase().includes("monster");
   if (f === "infantry") return unit.unit_type.toLowerCase().includes("infantry");

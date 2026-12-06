@@ -7,11 +7,24 @@ import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
 import { MatchRecord } from "@/types/crusade";
 
+interface CampaignTileRow {
+  id: string;
+  name: string;
+  controlling_alliance: string | null;
+  effect_text: string;
+}
+
+interface HellscapeRow {
+  id: string;
+  title: string;
+  description: string;
+}
+
 export default function CampaignOverviewPage() {
   const supabase = createClient();
   const { profile, effectiveAdmin } = useViewMode();
-  const [tiles, setTiles] = useState<any[]>([]);
-  const [hellscape, setHellscape] = useState<any[]>([]);
+  const [tiles, setTiles] = useState<CampaignTileRow[]>([]);
+  const [hellscape, setHellscape] = useState<HellscapeRow[]>([]);
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [forcesMap, setForcesMap] = useState<Record<string, string>>({});
 
@@ -21,22 +34,24 @@ export default function CampaignOverviewPage() {
         await Promise.all([
           supabase.from("campaign_tiles").select("*"),
           supabase.from("hellscape_rules").select("*"),
-          supabase.from("crusade_forces").select("id, name, owner_id"),
+          supabase.from("crusade_forces").select("id, name, user_id, owner_id"),
           supabase.from("matches").select("*").order("created_at", { ascending: false }).limit(15),
         ]);
 
-      if (tileData) setTiles(tileData);
-      if (hellData) setHellscape(hellData);
+      if (tileData) setTiles(tileData as CampaignTileRow[]);
+      if (hellData) setHellscape(hellData as HellscapeRow[]);
 
       const fMap: Record<string, string> = {};
       const myForceIds = new Set<string>();
-      (forceData || []).forEach((f: any) => {
+      (forceData || []).forEach((f: { id: string; name: string; user_id?: string; owner_id?: string }) => {
         fMap[f.id] = f.name;
-        if (profile && f.owner_id === profile.id) myForceIds.add(f.id);
+        if (profile && (f.user_id === profile.id || f.owner_id === profile.id)) {
+          myForceIds.add(f.id);
+        }
       });
       setForcesMap(fMap);
 
-      const filteredMatches = (matchData || []).filter((m: MatchRecord) => {
+      const filteredMatches = ((matchData || []) as MatchRecord[]).filter((m) => {
         if (effectiveAdmin) return true;
         return myForceIds.has(m.attacker_force_id) || myForceIds.has(m.defender_force_id);
       });
@@ -47,7 +62,6 @@ export default function CampaignOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Alliances Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           { name: "Gatebreakers", tag: "Imperium Adjacent", color: "text-amber-400 border-amber-500/30" },
@@ -61,7 +75,6 @@ export default function CampaignOverviewPage() {
         ))}
       </div>
 
-      {/* Strategic Hex Tiles */}
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -92,7 +105,6 @@ export default function CampaignOverviewPage() {
         </div>
       </section>
 
-      {/* Hellscape Rules + Active/Recent Matches */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-3">
           <div className="flex items-center gap-2 text-amber-400">

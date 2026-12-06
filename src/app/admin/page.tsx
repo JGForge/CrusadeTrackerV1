@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Plus, Trash2, Map, BookOpen, ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
@@ -19,7 +19,6 @@ export default function AdminDbPage() {
   const [briefing, setBriefing] = useState("");
   const [allowedPhases, setAllowedPhases] = useState<number[]>([1, 2, 3, 4]);
 
-  // Faction Crusade Rules / Agendas / Honours / Relics
   const [entries, setEntries] = useState<FactionCrusadeEntry[]>([]);
   const [entryFaction, setEntryFaction] = useState("Core Armageddon");
   const [entryType, setEntryType] = useState<FactionCrusadeEntry["entry_type"]>("Agenda");
@@ -28,19 +27,18 @@ export default function AdminDbPage() {
   const [entryCpBonus, setEntryCpBonus] = useState(1);
   const [entryDesc, setEntryDesc] = useState("");
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
     const [{ data: mData }, { data: eData }] = await Promise.all([
       supabase.from("missions").select("*").order("table_name").order("mission_number"),
       supabase.from("faction_crusade_entries").select("*").order("faction").order("entry_type"),
     ]);
     if (mData) setMissions(mData as MissionRecord[]);
     if (eData) setEntries(eData as FactionCrusadeEntry[]);
-  };
+  }, [supabase]);
 
   useEffect(() => {
     loadAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loadAll]);
 
   if (loading) return <div className="text-sm text-zinc-400">Checking permissions...</div>;
 
@@ -107,7 +105,6 @@ export default function AdminDbPage() {
     loadAll();
   };
 
-  // Group missions by table_name
   const groupedMissions = missions.reduce<Record<string, MissionRecord[]>>((acc, m) => {
     const key = m.table_name || "Table A";
     acc[key] = acc[key] || [];
@@ -117,7 +114,6 @@ export default function AdminDbPage() {
 
   return (
     <div className="space-y-8">
-      {/* Reworked Mission Tables Editor */}
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-5">
         <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
           <Map className="w-5 h-5 text-amber-400" />
@@ -129,7 +125,6 @@ export default function AdminDbPage() {
           </div>
         </div>
 
-        {/* Add Mission Form */}
         <form onSubmit={handleAddMission} className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">
             Add Mission to Table
@@ -244,7 +239,6 @@ export default function AdminDbPage() {
           </div>
         </form>
 
-        {/* Grouped Mission Tables */}
         <div className="space-y-4">
           {Object.entries(groupedMissions).map(([tbl, rows]) => (
             <div key={tbl} className="border border-zinc-800 rounded-xl overflow-hidden">
@@ -286,7 +280,6 @@ export default function AdminDbPage() {
         </div>
       </section>
 
-      {/* Faction-Specific Crusade Rules, Agendas, Battle Honours & Relics */}
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-5">
         <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
           <BookOpen className="w-5 h-5 text-amber-400" />

@@ -41,7 +41,9 @@ export function ViewModeProvider({ children }: { children: React.ReactNode }) {
     if (savedNav !== null) setNavCollapsedState(savedNav === "true");
 
     async function loadProfile() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         const { data } = await supabase
           .from("profiles")
