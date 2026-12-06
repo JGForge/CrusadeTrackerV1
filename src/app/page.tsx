@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Swords, ShieldAlert, Radio, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
-import { MatchRecord } from "@/types/crusade";
+import { Alliance, CrusadeForce, MatchRecord } from "@/types/crusade";
+import { ALLIANCES } from "@/lib/crusadeRules";
 
 interface CampaignTileRow {
   id: string;
@@ -27,6 +28,7 @@ export default function CampaignOverviewPage() {
   const [hellscape, setHellscape] = useState<HellscapeRow[]>([]);
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [forcesMap, setForcesMap] = useState<Record<string, string>>({});
+  const [forces, setForces] = useState<CrusadeForce[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -34,7 +36,7 @@ export default function CampaignOverviewPage() {
         await Promise.all([
           supabase.from("campaign_tiles").select("*"),
           supabase.from("hellscape_rules").select("*"),
-          supabase.from("crusade_forces").select("id, name, user_id, owner_id"),
+          supabase.from("crusade_forces").select("id, name, user_id, owner_id, alliance, wins, losses, battles_played"),
           supabase.from("matches").select("*").order("created_at", { ascending: false }).limit(15),
         ]);
 
@@ -43,13 +45,15 @@ export default function CampaignOverviewPage() {
 
       const fMap: Record<string, string> = {};
       const myForceIds = new Set<string>();
-      (forceData || []).forEach((f: { id: string; name: string; user_id?: string; owner_id?: string }) => {
+      const forceList = (forceData || []) as CrusadeForce[];
+      forceList.forEach((f) => {
         fMap[f.id] = f.name;
         if (profile && (f.user_id === profile.id || f.owner_id === profile.id)) {
           myForceIds.add(f.id);
         }
       });
       setForcesMap(fMap);
+      setForces(forceList);
 
       const filteredMatches = ((matchData || []) as MatchRecord[]).filter((m) => {
         if (effectiveAdmin) return true;
@@ -63,16 +67,42 @@ export default function CampaignOverviewPage() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          { name: "Gatebreakers", tag: "Imperium Adjacent", color: "text-amber-400 border-amber-500/30" },
-          { name: "Marauders", tag: "Xenos Adjacent", color: "text-emerald-400 border-emerald-500/30" },
-          { name: "Desecrators", tag: "Heretic Adjacent", color: "text-rose-400 border-rose-500/30" },
-        ].map((a) => (
-          <div key={a.name} className={`bg-[#14171f] border ${a.color} rounded-xl p-4`}>
-            <span className="text-xs font-semibold uppercase tracking-wider opacity-80">{a.tag}</span>
-            <h2 className="text-xl font-bold text-zinc-100 mt-1">{a.name}</h2>
-          </div>
-        ))}
+        {ALLIANCES.map((a) => {
+          const allianceForces = forces.filter((f) => f.alliance === a.name);
+          const victories = allianceForces.reduce((sum, f) => sum + (f.wins || 0), 0);
+          const battles = allianceForces.reduce((sum, f) => sum + (f.battles_played || 0), 0);
+          const tilesHeld = tiles.filter(
+            (t) => t.controlling_alliance === a.name
+          ).length;
+          return (
+            <div
+              key={a.name}
+              className={`bg-[#14171f] border ${a.borderClass} rounded-xl p-4 flex flex-col justify-between`}
+            >
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider opacity-80">
+                  {a.subtitle}
+                </span>
+                <h2 className="text-xl font-bold text-zinc-100 mt-1">{a.name}</h2>
+              </div>
+              <div className="mt-3 pt-3 border-t border-zinc-800 grid grid-cols-3 gap-2 text-xs text-zinc-400">
+                <div>
+                  <div className="text-zinc-100 font-bold text-sm">{allianceForces.length}</div>
+                  Forces
+                </div>
+                <div>
+                  <div className="text-zinc-100 font-bold text-sm">{victories}W</div>
+                  Wins
+                </div>
+                <div>
+                  <div className="text-zinc-100 font-bold text-sm">{tilesHeld}</div>
+                  Tiles
+                </div>
+              </div>
+              <div className="mt-1 text-[11px] text-zinc-500">{battles} battles logged</div>
+            </div>
+          );
+        })}
       </div>
 
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">

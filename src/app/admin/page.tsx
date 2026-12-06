@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Map, BookOpen, ShieldAlert } from "lucide-react";
+import { Plus, Trash2, Map, BookOpen, ShieldAlert, Flame } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
 import { FactionCrusadeEntry, MissionRecord } from "@/types/crusade";
+import { getActivePointsLimit, PHASE_OPTIONS } from "@/lib/crusadeRules";
 
 export default function AdminDbPage() {
   const supabase = createClient();
@@ -27,13 +28,29 @@ export default function AdminDbPage() {
   const [entryCpBonus, setEntryCpBonus] = useState(1);
   const [entryDesc, setEntryDesc] = useState("");
 
+  const [campaignPhase, setCampaignPhase] = useState(1);
+  const [finalConflict, setFinalConflict] = useState(false);
+  const [campaignName, setCampaignName] = useState("Armageddon Crusade — 11th Edition");
+  const [savingCampaign, setSavingCampaign] = useState(false);
+  const [campaignMsg, setCampaignMsg] = useState<string | null>(null);
+
   const loadAll = useCallback(async () => {
-    const [{ data: mData }, { data: eData }] = await Promise.all([
+    const [{ data: mData }, { data: eData }, { data: csData }] = await Promise.all([
       supabase.from("missions").select("*").order("table_name").order("mission_number"),
       supabase.from("faction_crusade_entries").select("*").order("faction").order("entry_type"),
+      supabase
+        .from("campaign_state")
+        .select("campaign_name, current_phase, final_conflict_active")
+        .eq("id", 1)
+        .maybeSingle(),
     ]);
     if (mData) setMissions(mData as MissionRecord[]);
     if (eData) setEntries(eData as FactionCrusadeEntry[]);
+    if (csData) {
+      if (csData.campaign_name) setCampaignName(csData.campaign_name);
+      if (csData.current_phase) setCampaignPhase(Number(csData.current_phase));
+      setFinalConflict(!!csData.final_conflict_active);
+    }
   }, [supabase]);
 
   useEffect(() => {
@@ -112,8 +129,92 @@ export default function AdminDbPage() {
     return acc;
   }, {});
 
+  const handleSaveCampaignState = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingCampaign(true);
+    setCampaignMsg(null);
+    const { error } = await supabase.from("campaign_state").upsert({
+      id: 1,
+      campaign_name: campaignName.trim() || "Armageddon Crusade — 11th Edition",
+      current_phase: campaignPhase,
+      final_conflict_active: finalConflict,
+      updated_at: new Date().toISOString(),
+    });
+    setSavingCampaign(false);
+    if (error) {
+      setCampaignMsg(
+        error.message.includes("relation") || error.code === "42P01"
+          ? "campaign_state table missing — run supabase/schema_v2_1_campaign_state.sql in Supabase."
+          : error.message
+      );
+    } else {
+      setCampaignMsg(
+        `Saved. Active cap: ${getActivePointsLimit(campaignPhase, finalConflict)} pts.`
+      );
+    }
+  };
+
   return (
     <div className="space-y-8">
+      <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+          <Flame className="w-5 h-5 text-amber-400" />
+          <div>
+            <h1 className="text-lg font-bold text-zinc-100">Campaign Phase & Final Conflict</h1>
+            <p className="text-xs text-zinc-400">
+              Global defaults used by Match Setup. Tile ownership still lives on campaign_tiles.
+            </p>
+          </div>
+        </div>
+        <form onSubmit={handleSaveCampaignState} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div className="sm:col-span-2">
+            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Campaign Name</label>
+            <input
+              value={campaignName}
+              onChange={(e) => setCampaignName(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Current Phase</label>
+            <select
+              value={campaignPhase}
+              onChange={(e) => setCampaignPhase(Number(e.target.value))}
+              className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs"
+            >
+              {PHASE_OPTIONS.map((opt) => (
+                <option key={opt.phase} value={opt.phase}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="inline-flex items-center gap-2 text-xs text-zinc-300">
+              <input
+                type="checkbox"
+                checked={finalConflict}
+                onChange={(e) => setFinalConflict(e.target.checked)}
+                className="rounded border-zinc-600"
+              />
+              Final Conflict (3000 pts)
+            </label>
+            <button
+              type="submit"
+              disabled={savingCampaign}
+              className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs"
+            >
+              {savingCampaign ? "Saving…" : "Save Campaign State"}
+            </button>
+          </div>
+        </form>
+        {campaignMsg && (
+          <p className="text-xs text-amber-300 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2">
+            {campaignMsg}
+          </p>
+        )}
+      </section>
+
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-5">
         <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
           <Map className="w-5 h-5 text-amber-400" />

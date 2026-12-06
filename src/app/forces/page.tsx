@@ -6,6 +6,7 @@ import { Plus, Shield, ChevronRight, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
 import { Alliance, CrusadeForce, MatchRecord } from "@/types/crusade";
+import { ALLIANCES } from "@/lib/crusadeRules";
 
 export default function ForcesDirectoryPage() {
   const supabase = createClient();
@@ -99,9 +100,11 @@ export default function ForcesDirectoryPage() {
               onChange={(e) => setAlliance(e.target.value as Alliance)}
               className="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-zinc-100"
             >
-              <option value="Gatebreakers">Gatebreakers</option>
-              <option value="Marauders">Marauders</option>
-              <option value="Desecrators">Desecrators</option>
+              {ALLIANCES.map((a) => (
+                <option key={a.name} value={a.name}>
+                  {a.name} — {a.subtitle}
+                </option>
+              ))}
             </select>
             <button
               type="submit"

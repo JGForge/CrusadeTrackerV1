@@ -5,15 +5,15 @@ import { useRouter } from "next/navigation";
 import { Dices, Play, Image as ImageIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CrusadeForce, FactionCrusadeEntry, MissionRecord } from "@/types/crusade";
-import { generateMatchCode } from "@/lib/crusadeRules";
+import { generateMatchCode, getActivePointsLimit, PHASE_OPTIONS } from "@/lib/crusadeRules";
 
 export default function MatchSetupPage() {
   const router = useRouter();
   const supabase = createClient();
 
   const [step, setStep] = useState(1);
-  const [phase, setPhase] = useState(2);
-  const [pointsCap, setPointsCap] = useState(1000);
+  const [phase, setPhase] = useState(1);
+  const [pointsCap, setPointsCap] = useState(getActivePointsLimit(1));
   const [forces, setForces] = useState<CrusadeForce[]>([]);
   const [attackerId, setAttackerId] = useState("");
   const [defenderId, setDefenderId] = useState("");
@@ -29,11 +29,13 @@ export default function MatchSetupPage() {
 
   useEffect(() => {
     async function load() {
-      const [{ data: fData }, { data: mData }, { data: aData }] = await Promise.all([
-        supabase.from("crusade_forces").select("*").order("name"),
-        supabase.from("missions").select("*").order("table_name").order("mission_number"),
-        supabase.from("faction_crusade_entries").select("*").eq("entry_type", "Agenda"),
-      ]);
+      const [{ data: fData }, { data: mData }, { data: aData }, { data: csData }] =
+        await Promise.all([
+          supabase.from("crusade_forces").select("*").order("name"),
+          supabase.from("missions").select("*").order("table_name").order("mission_number"),
+          supabase.from("faction_crusade_entries").select("*").eq("entry_type", "Agenda"),
+          supabase.from("campaign_state").select("current_phase, final_conflict_active").eq("id", 1).maybeSingle(),
+        ]);
 
       if (fData && fData.length > 0) {
         setForces(fData as CrusadeForce[]);
@@ -42,6 +44,11 @@ export default function MatchSetupPage() {
       }
       if (mData) setMissions(mData as MissionRecord[]);
       if (aData) setAllAgendas(aData as FactionCrusadeEntry[]);
+      if (csData?.current_phase) {
+        const p = Number(csData.current_phase);
+        setPhase(p);
+        setPointsCap(getActivePointsLimit(p, !!csData.final_conflict_active));
+      }
     }
     load();
   }, [supabase]);
@@ -146,14 +153,15 @@ export default function MatchSetupPage() {
                 onChange={(e) => {
                   const p = Number(e.target.value);
                   setPhase(p);
-                  setPointsCap(p === 1 ? 500 : p === 2 ? 1000 : p === 3 ? 1500 : 2000);
+                  setPointsCap(getActivePointsLimit(p));
                 }}
                 className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm"
               >
-                <option value={1}>Phase 1 (500 pts)</option>
-                <option value={2}>Phase 2 (1000 pts)</option>
-                <option value={3}>Phase 3 (1500 pts)</option>
-                <option value={4}>Phase 4 (2000 pts)</option>
+                {PHASE_OPTIONS.map((opt) => (
+                  <option key={opt.phase} value={opt.phase}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div>

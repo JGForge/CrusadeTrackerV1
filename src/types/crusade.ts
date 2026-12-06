@@ -39,12 +39,14 @@ export interface CampaignState {
   campaign_name: string;
   current_phase: number;
   final_conflict_active: boolean;
-  munitorium_owner: Alliance | null;
-  comms_center_owner: Alliance | null;
-  launch_tower_owner: Alliance | null;
-  crash_landing_owner: Alliance | null;
-  hellscape_rules: HellscapeRuleItem[];
-  agendas: CampaignAgendaItem[];
+  /** Optional — tile ownership lives on campaign_tiles in schema_v2 */
+  munitorium_owner?: Alliance | null;
+  comms_center_owner?: Alliance | null;
+  launch_tower_owner?: Alliance | null;
+  crash_landing_owner?: Alliance | null;
+  hellscape_rules?: HellscapeRuleItem[];
+  agendas?: CampaignAgendaItem[];
+  updated_at?: string;
 }
 
 export interface CrusadeForce {
@@ -98,10 +100,9 @@ export interface CrusadeUnit {
   is_epic_hero: boolean;
   is_titanic: boolean;
   is_unbound_adversary: boolean;
-  /** SPA components sometimes treat honours as string[] */
-  battle_honours: HonourOrRelic[] | string[];
-  battle_scars: HonourOrRelic[] | string[];
-  relics: HonourOrRelic[] | string[];
+  battle_honours: HonourOrRelic[];
+  battle_scars: HonourOrRelic[];
+  relics: HonourOrRelic[];
   equipment_notes: string | null;
 }
 
