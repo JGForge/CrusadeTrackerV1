@@ -1,18 +1,20 @@
-# Armageddon Crusade Tracker v2.8 (Warhammer 40,000 11th Edition)
+# Armageddon Crusade Tracker v2.9 (Warhammer 40,000 11th Edition)
 
-Multi-page Next.js + Tailwind CSS v4 + Supabase Crusade campaign tracker for Armageddon.
+App-router Next.js + Tailwind v4 + Supabase tracker for the Armageddon Crusade.
 
-## Architecture
-**Only the App Router path is shipped.** Pages live under `src/app/`.
+## Important
+If `src/components/_legacy_spa/` exists on your branch, **delete it** before deploying.
+`npm run build` will refuse to run while that folder is present.
 
-Do **not** restore `src/components/CampaignOverview.tsx`, `ForceManager.tsx`, `CrusadeAppClient.tsx`, etc. Those were an incomplete SPA shell and break Vercel typecheck.
+```bash
+git rm -r src/components/_legacy_spa
+git commit -m "chore: remove legacy SPA"
+```
 
 ## Setup
-1. Fresh project: run `supabase/schema_v2.sql` in Supabase SQL Editor.
-2. If schema_v2 is already applied: optionally run `supabase/schema_v2_1_campaign_state.sql`.
-3. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_DISCORD_ID`, `NEXT_PUBLIC_ADMIN_DISCORD_ID`.
-4. `npm install` → `npm run dev` (or push for Vercel).
+1. `supabase/schema_v2.sql` (fresh) or `schema_v2_1_campaign_state.sql` (additive phase table).
+2. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_DISCORD_ID`, `NEXT_PUBLIC_ADMIN_DISCORD_ID`.
+3. `npm install` && `npm run dev`.
 
 ## Phase points
-Phase 1–4: 500 / 1000 / 1500 / 2000. Final Conflict: 3000.
-Shared via `getActivePointsLimit` / `PHASE_OPTIONS` in `src/lib/crusadeRules.ts`.
+1→500, 2→1000, 3→1500, 4→2000, Final Conflict→3000 (`src/lib/crusadeRules.ts`).

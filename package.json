@@ -1,12 +1,13 @@
 {
   "name": "armageddon-crusade-tracker",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prebuild": "node -e \"const fs=require('fs');const p='src/components/_legacy_spa';if(fs.existsSync(p)){console.error('\\nERROR: '+p+' still exists. Remove it before building:\\n  git rm -r src/components/_legacy_spa\\n  git commit -m \\\"chore: remove legacy SPA\\\"\\n');process.exit(1)}\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

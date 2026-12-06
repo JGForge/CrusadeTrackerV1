@@ -18,6 +18,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": ["next-env.d.ts", "src/app/**/*.ts", "src/app/**/*.tsx", "src/components/**/*.ts", "src/components/**/*.tsx", "src/context/**/*.ts", "src/context/**/*.tsx", "src/lib/**/*.ts", "src/lib/**/*.tsx", "src/types/**/*.ts", "src/utils/**/*.ts", "src/utils/**/*.tsx", "src/middleware.ts", ".next/types/**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "src/components/_legacy_spa",
+    "src/components/_legacy_spa/**",
+    "**/_legacy_spa/**"
+  ]
 }
