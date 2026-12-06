@@ -1,0 +1,133 @@
+{
+  "format": "armageddon-crusade-tracker-narrative-v1",
+  "entries": [
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Endeavour Imperative",
+      "title": "Shadowed Directive",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "First Imperative (Magisterium Lex Ultima). Condition: 2 completed battles, each yielding XP to you through an Adeptus Custodes Agenda. Track status on the force endeavors list."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Endeavour Imperative",
+      "title": "Wrath of the Emperor",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "Second Imperative. Condition: complete 2 battles; by the third battle round's start in those battles, 4+ units were destroyed by you. Track on force endeavors."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Endeavour Imperative",
+      "title": "Martial Supremacy",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "Third Imperative. Timing: a battle's end. Condition: enemy units destroyed in it ≥ 2× the units of your Crusade army destroyed. Track on force endeavors."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Oathsworn Campaign",
+      "title": "Oathsworn Campaign (Generic)",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Core Space Marines Oathsworn framework: choose a campaign from your codex, track battles completed toward its goals, and unlock its bonus agendas / honour rewards while active."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Agenda",
+      "title": "Oath of Moment Focus",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda (Oathsworn). At the end of the battle, if you completed your chosen Oath of Moment condition, select up to two ADEPTUS ASTARTES units that contributed; each gains 2XP."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Agenda",
+      "title": "Honour the Chapter",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda (Oathsworn). At the end of the battle, if you are the victor, each ADEPTUS ASTARTES CHARACTER unit from your Crusade army on the battlefield gains 1XP, or 2XP if it destroyed an enemy CHARACTER."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Oathsworn Campaign",
+      "title": "Oathsworn Campaign (Generic)",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Alias for forces labeled Space Marines. Activate an Oathsworn Campaign on the force and use SM bonus agendas while it is active."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Agenda",
+      "title": "Oath of Moment Focus",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda (Oathsworn) — Space Marines label. Complete your Oath of Moment; up to two contributing Astartes units gain 2XP."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Agenda",
+      "title": "Honour the Chapter",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda (Oathsworn) — Space Marines label. If you are the victor, each Astartes CHARACTER on the battlefield gains 1XP (2XP if it destroyed an enemy CHARACTER)."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Oathsworn Campaign",
+      "title": "Worthy of a Saga",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Space Wolves Oathsworn Campaign. Track pack cohesion over 3–4 battles. Completing the campaign unlocks associated Deeds / Honour rewards. Activate on the force oathsworn_campaign field."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Oathsworn Campaign",
+      "title": "Glory Seekers",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Space Wolves Oathsworn Campaign. Characters swear reckless oaths (Audacious Boast). Risk/reward Honour. Activate on the force and use An Audacious Boast while active."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Oathsworn Campaign",
+      "title": "Hunters Unleashed",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Space Wolves Oathsworn Campaign. Rewards the pack beyond the warlord; supports Pack Rivalry narrative. Activate on the force."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "An Audacious Boast",
+      "unit_filter": "Character",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda (Oathsworn / Glory Seekers). Before battle, one CHARACTER makes a boast (e.g. never fall back, kill 10+ models, end with full wounds). On success that CHARACTER gains bonus XP/Honour; on failure suffer Honour loss as per codex."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "Circling Wolves",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda. Select 3–4 SPACE WOLVES units. If each ends the battle wholly within 9\" of a different battlefield corner, each gains 2XP."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "A Worthy Trophy",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda. Nominate the enemy models with the highest Wounds characteristic. If a SPACE WOLVES unit destroys one of them, that unit gains 3XP."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "A Glorious Death",
+      "unit_filter": "Lone Wolf",
+      "cp_bonus": 0,
+      "description": "Bonus Agenda. Lone Wolf models that end the battle in the enemy deployment zone or that destroyed an enemy CHARACTER gain 2XP (3XP if both)."
+    }
+  ]
+}

@@ -101,11 +101,36 @@ export interface MissionRecord {
 export interface FactionCrusadeEntry {
   id: string;
   faction: string;
-  entry_type: "Agenda" | "Faction Rule" | "Battle Honour" | "Crusade Relic";
+  entry_type:
+    | "Agenda"
+    | "Faction Rule"
+    | "Battle Honour"
+    | "Crusade Relic"
+    | "Oathsworn Campaign"
+    | "Endeavour Imperative";
   title: string;
   unit_filter: string;
   cp_bonus: number;
   description: string;
+}
+
+/** Custodes Magisterium Lex Ultima endeavor on a force */
+export interface ForceEndeavor {
+  title: string;
+  imperative?: string; // First / Second / Third
+  status: "active" | "completed" | "failed" | "locked";
+  description: string;
+}
+
+/** Active SM / SW Oathsworn campaign on a force */
+export interface ForceOathswornCampaign {
+  name: string;
+  faction: string;
+  status: "active" | "completed" | "failed";
+  battles_required: number;
+  battles_completed: number;
+  description: string;
+  bonus_agendas?: string[];
 }
 
 export interface LiveUnitTracker {

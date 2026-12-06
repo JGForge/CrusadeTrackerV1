@@ -110,28 +110,84 @@ export default function MatchSetupPage() {
   const attackerForce = forces.find((f) => f.id === attackerId);
   const defenderForce = forces.find((f) => f.id === defenderId);
 
+  /** Bonus agendas tied to an active Oathsworn Campaign (not always available). */
+  const isOathswornBonusAgenda = (a: FactionCrusadeEntry) => {
+    const blob = `${a.title} ${a.description} ${a.unit_filter}`.toLowerCase();
+    if (blob.includes("oathsworn")) return true;
+    if (blob.includes("bonus agenda")) return true;
+    // Known SW / SM Oathsworn bonus titles from our seed pack
+    const bonusTitles = [
+      "an audacious boast",
+      "circling wolves",
+      "a worthy trophy",
+      "a glorious death",
+      "oath of moment focus",
+      "honour the chapter",
+    ];
+    return bonusTitles.includes(a.title.toLowerCase());
+  };
+
+  const factionMatchesForce = (agendaFaction: string, forceFaction: string) => {
+    const af = agendaFaction.toLowerCase();
+    const f = forceFaction.toLowerCase();
+    if (af === "core armageddon") return true;
+    if (af === f) return true;
+    if (
+      (f.includes("space marine") ||
+        f.includes("adeptus astartes") ||
+        f.includes("ultramarine") ||
+        f.includes("blood angel") ||
+        f.includes("dark angel") ||
+        f.includes("imperial fist") ||
+        f.includes("iron hand") ||
+        f.includes("raven guard") ||
+        f.includes("salamanders") ||
+        f.includes("white scar")) &&
+      (af === "adeptus astartes" || af === "space marines")
+    ) {
+      return true;
+    }
+    if (f.includes("space wolf") && (af === "space wolves" || af === "adeptus astartes")) return true;
+    if (f.includes("custod") && af.includes("custod")) return true;
+    if (af.includes(f) || f.includes(af)) return true;
+    return false;
+  };
+
   const filterAgendasForForce = (force?: CrusadeForce) => {
     if (!force) return allAgendas.filter((a) => a.faction === "Core Armageddon");
-    const f = force.faction.toLowerCase();
-    // Allow Core Armageddon always, plus exact faction, common aliases, and parent Astartes for chapter forces
+
+    const oathswornActive =
+      !!force.oathsworn_campaign &&
+      (force.oathsworn_campaign.status === "active" ||
+        force.oathsworn_campaign.status === "completed");
+
     return allAgendas.filter((a) => {
-      const af = a.faction.toLowerCase();
-      if (af === "core armageddon") return true;
-      if (af === f) return true;
-      // Space Marines / Adeptus Astartes interchange
-      if (
-        (f.includes("space marine") || f.includes("adeptus astartes") || f.includes("ultramarine") || f.includes("blood angel") || f.includes("dark angel")) &&
-        (af === "adeptus astartes" || af === "space marines")
-      ) {
-        return true;
+      // Never offer catalog-only narrative types as selectable agendas
+      if (a.entry_type === "Oathsworn Campaign" || a.entry_type === "Endeavour Imperative") {
+        return false;
       }
-      if (f.includes("space wolf") && af === "space wolves") return true;
-      if (f.includes("custod") && af.includes("custod")) return true;
-      // Partial contains either way
-      if (af.includes(f) || f.includes(af)) return true;
-      return false;
+      if (a.entry_type !== "Agenda") return false;
+
+      if (!factionMatchesForce(a.faction, force.faction)) return false;
+
+      // Oathsworn bonus agendas only while that force has an active (or just-completed) campaign
+      if (isOathswornBonusAgenda(a) && !oathswornActive) return false;
+
+      return true;
     });
   };
+
+  // Drop selected agendas that are no longer legal for the chosen force
+  useEffect(() => {
+    const allowedA = new Set(filterAgendasForForce(attackerForce).map((a) => a.id));
+    setAttackerAgendas((prev) => prev.filter((a) => allowedA.has(a.id)));
+  }, [attackerId, allAgendas, forces]);
+
+  useEffect(() => {
+    const allowedD = new Set(filterAgendasForForce(defenderForce).map((a) => a.id));
+    setDefenderAgendas((prev) => prev.filter((a) => allowedD.has(a.id)));
+  }, [defenderId, allAgendas, forces]);
+
 
   return (
     <div className="space-y-5">
@@ -329,8 +385,17 @@ export default function MatchSetupPage() {
               <h3 className="text-sm font-bold text-amber-400">
                 Attacker Agendas — {attackerForce?.name} ({attackerAgendas.length}/2)
               </h3>
+              <p className="text-[10px] text-zinc-500">
+                Core Armageddon + faction
+                {attackerForce?.oathsworn_campaign &&
+                (attackerForce.oathsworn_campaign.status === "active" ||
+                  attackerForce.oathsworn_campaign.status === "completed")
+                  ? " · Oathsworn bonus unlocked"
+                  : " · Oathsworn bonus locked (activate on Force sheet)"}
+              </p>
               {filterAgendasForForce(attackerForce).map((ag) => {
                 const checked = attackerAgendas.some((a) => a.id === ag.id);
+                const oathBonus = isOathswornBonusAgenda(ag);
                 return (
                   <label
                     key={ag.id}
@@ -350,6 +415,11 @@ export default function MatchSetupPage() {
                       <div className="text-xs font-bold text-zinc-100">
                         {ag.title}{" "}
                         <span className="text-[10px] text-amber-300 font-normal">[{ag.faction}]</span>
+                        {oathBonus && (
+                          <span className="ml-1 text-[9px] px-1 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                            OATHSWORN
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-zinc-400 mt-0.5">{ag.description}</p>
                     </div>
@@ -362,8 +432,17 @@ export default function MatchSetupPage() {
               <h3 className="text-sm font-bold text-sky-400">
                 Defender Agendas — {defenderForce?.name} ({defenderAgendas.length}/2)
               </h3>
+              <p className="text-[10px] text-zinc-500">
+                Core Armageddon + faction
+                {defenderForce?.oathsworn_campaign &&
+                (defenderForce.oathsworn_campaign.status === "active" ||
+                  defenderForce.oathsworn_campaign.status === "completed")
+                  ? " · Oathsworn bonus unlocked"
+                  : " · Oathsworn bonus locked (activate on Force sheet)"}
+              </p>
               {filterAgendasForForce(defenderForce).map((ag) => {
                 const checked = defenderAgendas.some((a) => a.id === ag.id);
+                const oathBonus = isOathswornBonusAgenda(ag);
                 return (
                   <label
                     key={ag.id}
@@ -383,6 +462,11 @@ export default function MatchSetupPage() {
                       <div className="text-xs font-bold text-zinc-100">
                         {ag.title}{" "}
                         <span className="text-[10px] text-sky-300 font-normal">[{ag.faction}]</span>
+                        {oathBonus && (
+                          <span className="ml-1 text-[9px] px-1 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                            OATHSWORN
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-zinc-400 mt-0.5">{ag.description}</p>
                     </div>

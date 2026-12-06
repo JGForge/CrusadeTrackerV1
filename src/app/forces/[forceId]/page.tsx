@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Upload, Shield, Sparkles, FileJson } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { CrusadeForce, CrusadeUnit, FactionCrusadeEntry, HonourOrRelic } from "@/types/crusade";
+import { CrusadeForce, CrusadeUnit, FactionCrusadeEntry, HonourOrRelic, ForceEndeavor, ForceOathswornCampaign } from "@/types/crusade";
 import { parseNewRecruitJson } from "@/lib/newRecruitParser";
 import { getRankForXp } from "@/lib/crusadeRules";
 
@@ -29,6 +29,8 @@ export default function ForceDetailPage() {
   const [rawJson, setRawJson] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [importing, setImporting] = useState(false);
+  const [narrativeCatalog, setNarrativeCatalog] = useState<FactionCrusadeEntry[]>([]);
+  const [narrativeMsg, setNarrativeMsg] = useState("");
   const [includeUnbound, setIncludeUnbound] = useState(false);
   const [replaceExisting, setReplaceExisting] = useState(false);
 
@@ -46,16 +48,21 @@ export default function ForceDetailPage() {
     }
     setForce(fData as CrusadeForce);
 
-    const [{ data: uData }, { data: rData }] = await Promise.all([
+    const [{ data: uData }, { data: rData }, { data: nData }] = await Promise.all([
       supabase.from("crusade_units").select("*").eq("force_id", forceId).order("created_at"),
       supabase
         .from("faction_crusade_entries")
         .select("*")
         .ilike("faction", `%${fData.faction}%`),
+      supabase
+        .from("faction_crusade_entries")
+        .select("*")
+        .in("entry_type", ["Endeavour Imperative", "Oathsworn Campaign"]),
     ]);
 
     if (uData) setUnits(uData as CrusadeUnit[]);
-    if (rData) setFactionRules(rData as FactionCrusadeEntry[]);
+    if (rData) setFactionRules((rData as FactionCrusadeEntry[]).filter((e) => e.entry_type === "Agenda" || e.entry_type === "Faction Rule" || e.entry_type === "Battle Honour" || e.entry_type === "Crusade Relic"));
+    if (nData) setNarrativeCatalog(nData as FactionCrusadeEntry[]);
   }, [forceId, supabase]);
 
   useEffect(() => {
@@ -68,6 +75,81 @@ export default function ForceDetailPage() {
     const text = await file.text();
     setRawJson(text);
     setStatusMsg(`Loaded file: ${file.name} (${Math.round(text.length / 1024)} KB)`);
+  };
+
+
+  const saveEndeavors = async (next: ForceEndeavor[]) => {
+    if (!force) return;
+    const { error } = await supabase.from("crusade_forces").update({ endeavors: next }).eq("id", force.id);
+    if (error) {
+      setNarrativeMsg(error.message);
+      return;
+    }
+    setForce({ ...force, endeavors: next });
+    setNarrativeMsg("Endeavors updated.");
+  };
+
+  const addEndeavorFromCatalog = async (entry: FactionCrusadeEntry) => {
+    const current = force?.endeavors || [];
+    if (current.some((e) => e.title === entry.title)) {
+      setNarrativeMsg("Already tracking that endeavor.");
+      return;
+    }
+    const next: ForceEndeavor[] = [
+      ...current,
+      {
+        title: entry.title,
+        status: "active",
+        description: entry.description,
+        imperative: entry.title,
+      },
+    ];
+    await saveEndeavors(next);
+  };
+
+  const setEndeavorStatus = async (title: string, status: ForceEndeavor["status"]) => {
+    const next = (force?.endeavors || []).map((e) => (e.title === title ? { ...e, status } : e));
+    await saveEndeavors(next);
+  };
+
+  const activateOathsworn = async (entry: FactionCrusadeEntry) => {
+    if (!force) return;
+    const campaign: ForceOathswornCampaign = {
+      name: entry.title,
+      faction: entry.faction,
+      status: "active",
+      battles_required: 4,
+      battles_completed: 0,
+      description: entry.description,
+      bonus_agendas: [],
+    };
+    const { error } = await supabase
+      .from("crusade_forces")
+      .update({ oathsworn_campaign: campaign })
+      .eq("id", force.id);
+    if (error) {
+      setNarrativeMsg(error.message + " — run schema_v2_2_force_narrative.sql if columns are missing.");
+      return;
+    }
+    setForce({ ...force, oathsworn_campaign: campaign });
+    setNarrativeMsg(`Activated Oathsworn: ${entry.title}`);
+  };
+
+  const clearOathsworn = async () => {
+    if (!force) return;
+    await supabase.from("crusade_forces").update({ oathsworn_campaign: null }).eq("id", force.id);
+    setForce({ ...force, oathsworn_campaign: null });
+    setNarrativeMsg("Oathsworn campaign cleared.");
+  };
+
+  const bumpOathswornBattle = async () => {
+    if (!force?.oathsworn_campaign) return;
+    const c = force.oathsworn_campaign;
+    const battles_completed = Math.min(c.battles_required, (c.battles_completed || 0) + 1);
+    const status = battles_completed >= c.battles_required ? "completed" : c.status;
+    const next = { ...c, battles_completed, status: status as ForceOathswornCampaign["status"] };
+    await supabase.from("crusade_forces").update({ oathsworn_campaign: next }).eq("id", force.id);
+    setForce({ ...force, oathsworn_campaign: next });
   };
 
   const handleImportNewRecruit = async () => {
@@ -318,6 +400,109 @@ export default function ForceDetailPage() {
             ))}
           </div>
         )}
+      </section>
+
+
+      <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-violet-400" />
+          <h2 className="text-base font-bold text-zinc-100">Narrative Track — Endeavors & Oathsworn</h2>
+        </div>
+        {narrativeMsg && <p className="text-xs text-amber-300">{narrativeMsg}</p>}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-violet-300">Active Endeavors (Custodes)</h3>
+            {(force.endeavors || []).length === 0 ? (
+              <p className="text-[11px] text-zinc-500">None active. Add from catalog below.</p>
+            ) : (
+              (force.endeavors || []).map((e) => (
+                <div key={e.title} className="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 space-y-1">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-sm font-semibold text-zinc-100">{e.title}</span>
+                    <span className="text-[10px] uppercase text-violet-300">{e.status}</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 line-clamp-2">{e.description}</p>
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {(["active", "completed", "failed", "locked"] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setEndeavorStatus(e.title, s)}
+                        className="text-[10px] px-2 py-0.5 rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))
+            )}
+            <div className="space-y-1 pt-1">
+              {narrativeCatalog
+                .filter((e) => e.entry_type === "Endeavour Imperative")
+                .map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    onClick={() => addEndeavorFromCatalog(e)}
+                    className="w-full text-left text-[11px] px-2 py-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:border-violet-500/40"
+                  >
+                    + {e.title}
+                  </button>
+                ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300">Oathsworn Campaign (SM / SW)</h3>
+            {force.oathsworn_campaign ? (
+              <div className="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 space-y-2">
+                <div className="flex justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-100">{force.oathsworn_campaign.name}</span>
+                  <span className="text-[10px] uppercase text-sky-300">{force.oathsworn_campaign.status}</span>
+                </div>
+                <p className="text-[11px] text-zinc-400">{force.oathsworn_campaign.description}</p>
+                <p className="text-xs text-zinc-300">
+                  Battles: {force.oathsworn_campaign.battles_completed} / {force.oathsworn_campaign.battles_required}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={bumpOathswornBattle}
+                    className="text-[11px] px-2 py-1 rounded bg-sky-600/80 text-white font-semibold"
+                  >
+                    +1 battle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearOathsworn}
+                    className="text-[11px] px-2 py-1 rounded border border-zinc-700 text-zinc-300"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-[11px] text-zinc-500">No active Oathsworn campaign.</p>
+            )}
+            <div className="space-y-1 pt-1">
+              {narrativeCatalog
+                .filter((e) => e.entry_type === "Oathsworn Campaign")
+                .map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    onClick={() => activateOathsworn(e)}
+                    className="w-full text-left text-[11px] px-2 py-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:border-sky-500/40"
+                  >
+                    Activate: {e.title}{" "}
+                    <span className="text-zinc-500">({e.faction})</span>
+                  </button>
+                ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-3">
