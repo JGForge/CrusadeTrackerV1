@@ -1,109 +1,153 @@
-import React from "react";
-import { createClient } from "@/utils/supabase/server";
-import CrusadeAppClient from "@/components/CrusadeAppClient";
-import {
-  CampaignState,
-  CrusadeForce,
-  MatchRecord,
-  MissionRecord,
-  Profile,
-  UnitRecord,
-} from "@/types/crusade";
+"use client";
 
-export const dynamic = "force-dynamic";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Swords, ShieldAlert, Radio, ExternalLink } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { useViewMode } from "@/context/ViewModeContext";
+import { MatchRecord } from "@/types/crusade";
 
-const DEFAULT_CAMPAIGN_STATE: CampaignState = {
-  id: 1,
-  campaign_name: "Armageddon Crusade — 11th Edition",
-  current_phase: 1,
-  final_conflict_active: false,
-  munitorium_owner: "Gatebreakers",
-  comms_center_owner: "Marauders",
-  launch_tower_owner: "Desecrators",
-  crash_landing_owner: "Gatebreakers",
-  hellscape_rules: [
-    {
-      id: "ash-storms",
-      title: "Ash-Choked Skies",
-      effect:
-        "Visibility beyond 24\" is reduced unless targeting TITANIC or AIRCRAFT units.",
-    },
-  ],
-  agendas: [
-    {
-      id: "ag-1",
-      name: "Securing the Ash Wastes",
-      xpReward: 2,
-      description: "Score Primary objectives in at least two distinct Battle Rounds.",
-    },
-    {
-      id: "ag-2",
-      name: "Hunt the Champion",
-      xpReward: 3,
-      description: "Destroy an enemy CHARACTER or MONSTER/VEHICLE unit.",
-    },
-  ],
-  updated_at: new Date().toISOString(),
-};
+export default function CampaignOverviewPage() {
+  const supabase = createClient();
+  const { profile, effectiveAdmin } = useViewMode();
+  const [tiles, setTiles] = useState<any[]>([]);
+  const [hellscape, setHellscape] = useState<any[]>([]);
+  const [matches, setMatches] = useState<MatchRecord[]>([]);
+  const [forcesMap, setForcesMap] = useState<Record<string, string>>({});
 
-export default async function HomePage() {
-  let userId: string | null = null;
-  let userEmail: string | null = null;
-  let profile: Profile | null = null;
-  let campaignState: CampaignState = DEFAULT_CAMPAIGN_STATE;
-  let missions: MissionRecord[] = [];
-  let forces: CrusadeForce[] = [];
-  let units: UnitRecord[] = [];
-  let matches: MatchRecord[] = [];
+  useEffect(() => {
+    async function load() {
+      const [{ data: tileData }, { data: hellData }, { data: forceData }, { data: matchData }] =
+        await Promise.all([
+          supabase.from("campaign_tiles").select("*"),
+          supabase.from("hellscape_rules").select("*"),
+          supabase.from("crusade_forces").select("id, name, owner_id"),
+          supabase.from("matches").select("*").order("created_at", { ascending: false }).limit(15),
+        ]);
 
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      if (tileData) setTiles(tileData);
+      if (hellData) setHellscape(hellData);
 
-    userId = user?.id ?? null;
-    userEmail = user?.email ?? null;
+      const fMap: Record<string, string> = {};
+      const myForceIds = new Set<string>();
+      (forceData || []).forEach((f: any) => {
+        fMap[f.id] = f.name;
+        if (profile && f.owner_id === profile.id) myForceIds.add(f.id);
+      });
+      setForcesMap(fMap);
 
-    if (user) {
-      const { data: profData } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      if (profData) {
-        profile = profData as Profile;
-      }
+      const filteredMatches = (matchData || []).filter((m: MatchRecord) => {
+        if (effectiveAdmin) return true;
+        return myForceIds.has(m.attacker_force_id) || myForceIds.has(m.defender_force_id);
+      });
+      setMatches(filteredMatches);
     }
-
-    const [{ data: csData }, { data: mData }, { data: fData }, { data: uData }, { data: matchData }] =
-      await Promise.all([
-        supabase.from("campaign_state").select("*").eq("id", 1).single(),
-        supabase.from("missions").select("*").order("phase").order("roll_code"),
-        supabase.from("crusade_forces").select("*").order("created_at", { ascending: false }),
-        supabase.from("units").select("*").order("created_at", { ascending: false }),
-        supabase.from("matches").select("*").order("created_at", { ascending: false }),
-      ]);
-
-    if (csData) campaignState = csData as CampaignState;
-    if (mData) missions = mData as MissionRecord[];
-    if (fData) forces = fData as CrusadeForce[];
-    if (uData) units = uData as UnitRecord[];
-    if (matchData) matches = matchData as MatchRecord[];
-  } catch {
-    // Fallback to clean initial state if Supabase is unconfigured or schema not yet applied
-  }
+    load();
+  }, [supabase, profile, effectiveAdmin]);
 
   return (
-    <CrusadeAppClient
-      initialUserId={userId}
-      initialUserEmail={userEmail}
-      initialProfile={profile}
-      initialCampaignState={campaignState}
-      initialMissions={missions}
-      initialForces={forces}
-      initialUnits={units}
-      initialMatches={matches}
-    />
+    <div className="space-y-6">
+      {/* Alliances Banner */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { name: "Gatebreakers", tag: "Imperium Adjacent", color: "text-amber-400 border-amber-500/30" },
+          { name: "Marauders", tag: "Xenos Adjacent", color: "text-emerald-400 border-emerald-500/30" },
+          { name: "Desecrators", tag: "Heretic Adjacent", color: "text-rose-400 border-rose-500/30" },
+        ].map((a) => (
+          <div key={a.name} className={`bg-[#14171f] border ${a.color} rounded-xl p-4`}>
+            <span className="text-xs font-semibold uppercase tracking-wider opacity-80">{a.tag}</span>
+            <h2 className="text-xl font-bold text-zinc-100 mt-1">{a.name}</h2>
+          </div>
+        ))}
+      </div>
+
+      {/* Strategic Hex Tiles */}
+      <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-zinc-100">Strategic Hex Tiles</h2>
+            <p className="text-xs text-zinc-400">Territory Control is the primary campaign victory decider.</p>
+          </div>
+          <Link
+            href="/matches/setup"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm"
+          >
+            <Swords className="w-4 h-4" />
+            <span>New Match Setup</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {tiles.map((t) => (
+            <div key={t.id} className="bg-zinc-900/90 border border-zinc-800 rounded-lg p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-sm text-zinc-100">{t.name}</span>
+                <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-amber-300 font-semibold">
+                  {t.controlling_alliance || "Contested"}
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">{t.effect_text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Hellscape Rules + Active/Recent Matches */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-3">
+          <div className="flex items-center gap-2 text-amber-400">
+            <ShieldAlert className="w-5 h-5" />
+            <h2 className="text-base font-bold text-zinc-100">Armageddon Hellscape Rules</h2>
+          </div>
+          <div className="space-y-2.5">
+            {hellscape.map((h) => (
+              <div key={h.id} className="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3">
+                <div className="font-semibold text-sm text-amber-300">{h.title}</div>
+                <p className="text-xs text-zinc-400 mt-1">{h.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-3">
+          <div className="flex items-center gap-2 text-emerald-400">
+            <Radio className="w-5 h-5" />
+            <h2 className="text-base font-bold text-zinc-100">Recent & Active Engagements</h2>
+          </div>
+          {matches.length === 0 ? (
+            <p className="text-xs text-zinc-400">No linked engagements yet. Start one via Match Setup.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {matches.map((m) => {
+                const href =
+                  m.status === "completed"
+                    ? `/matches/${m.match_code}/post-battle`
+                    : `/matches/${m.match_code}`;
+                return (
+                  <Link
+                    key={m.id}
+                    href={href}
+                    className="flex items-center justify-between bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 rounded-lg p-3 transition"
+                  >
+                    <div>
+                      <div className="text-sm font-bold text-zinc-100">
+                        {forcesMap[m.attacker_force_id] || "Attacker"} vs.{" "}
+                        {forcesMap[m.defender_force_id] || "Defender"}
+                      </div>
+                      <div className="text-xs text-zinc-400">
+                        Code: <span className="font-mono text-amber-300">{m.match_code}</span> •{" "}
+                        {m.mission_snapshot?.title || "Custom Mission"} •{" "}
+                        <span className="uppercase font-semibold">{m.status}</span>
+                      </div>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-zinc-400" />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

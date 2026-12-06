@@ -1,156 +1,112 @@
 export type Alliance = "Gatebreakers" | "Marauders" | "Desecrators";
 
-export type CrusadeRank =
-  | "Battle-Ready"
-  | "Blooded"
-  | "Battle-Hardened"
-  | "Heroic"
-  | "Legendary";
-
-export type ScoringMode = "Mission Scoring" | "11e Cards" | "Tandem [150 VP Cap]";
-
-export interface HellscapeRule {
-  id: string;
-  title: string;
-  effect: string;
-}
-
-export interface CampaignAgenda {
-  id: string;
-  name: string;
-  xpReward: number;
-  description: string;
-}
-
 export interface Profile {
   id: string;
+  discord_username: string | null;
   discord_id: string | null;
-  display_name: string;
-  username: string;
   avatar_url: string | null;
-  alliance: Alliance | null;
+  alliance: Alliance;
   is_admin: boolean;
-}
-
-export interface CampaignState {
-  id: number;
-  campaign_name: string;
-  current_phase: number;
-  final_conflict_active: boolean;
-  munitorium_owner: Alliance | null;
-  comms_center_owner: Alliance | null;
-  launch_tower_owner: Alliance | null;
-  crash_landing_owner: Alliance | null;
-  hellscape_rules: HellscapeRule[];
-  agendas: CampaignAgenda[];
-  updated_at: string;
-}
-
-export interface MissionRecord {
-  id: string;
-  phase: number;
-  table_type: "Symmetrical" | "Table A" | "Table B";
-  roll_code: string;
-  name: string;
-  layout: string;
-  scoring_method: string;
-  briefing: string;
 }
 
 export interface CrusadeForce {
   id: string;
-  user_id: string;
-  force_name: string;
-  alliance: Alliance;
+  owner_id: string;
+  name: string;
   faction: string;
-  detachment: string;
+  subfaction: string | null;
+  alliance: Alliance;
+  detachments: string[];
   detachment_points: number;
-  force_disposition: string;
-  armageddon_enabled: boolean;
   supply_limit: number;
-  requisition_points: number;
+  rp_bank: number;
+  wins: number;
+  losses: number;
   battles_played: number;
-  victories: number;
-  crash_landing_phase2_uses: number;
-  crash_landing_phase3_uses: number;
+  faction_notes: string | null;
 }
 
-export interface UnitRecord {
+export interface HonourOrRelic {
+  title: string;
+  description: string;
+  cp_value: number;
+}
+
+export interface CrusadeUnit {
   id: string;
   force_id: string;
-  user_id: string;
   name: string;
-  custom_name: string | null;
-  keywords: string[];
-  base_pts: number;
-  total_pts: number;
-  wargear: string[];
-  enhancements: string[];
-  crusade_stats: Record<string, number | string>;
-  attached_to_name: string | null;
+  unit_type: string;
+  faction_keywords: string[];
+  points: number;
   xp: number;
-  rank: CrusadeRank;
-  battles_played: number;
-  battles_survived: number;
-  kills: number;
+  rank: string;
   crusade_points: number;
-  battle_honours: string[];
-  relics: string[];
-  battle_scars: string[];
+  kills: number;
+  battles_survived: number;
+  is_warlord: boolean;
+  is_epic_hero: boolean;
+  is_titanic: boolean;
   is_unbound_adversary: boolean;
+  battle_honours: HonourOrRelic[];
+  battle_scars: HonourOrRelic[];
+  relics: HonourOrRelic[];
+  equipment_notes: string | null;
 }
 
-export interface LiveUnitState {
-  unitId: string;
-  name: string;
-  warpCounters: number;
-  killsInMatch: number;
-  destroyed: boolean;
-  markedForGreatness: boolean;
-  isUnboundAdversary: boolean;
-}
-
-export interface MatchEvent {
+export interface MissionRecord {
   id: string;
-  round: number;
-  text: string;
-  timestamp: string;
+  table_name: string;
+  mission_number: string;
+  title: string;
+  layout_name: string | null;
+  layout_image_url: string | null;
+  briefing: string | null;
+  allowed_phases: number[];
 }
 
-export interface MatchLiveState {
-  battleRound: number;
-  attackerCP: number;
-  defenderCP: number;
-  attackerPrimaryVP: number;
-  attackerSecondaryVP: number;
-  defenderPrimaryVP: number;
-  defenderSecondaryVP: number;
-  unitStates: Record<string, LiveUnitState>;
-  eventLog: MatchEvent[];
+export interface FactionCrusadeEntry {
+  id: string;
+  faction: string;
+  entry_type: "Agenda" | "Faction Rule" | "Battle Honour" | "Crusade Relic";
+  title: string;
+  unit_filter: string;
+  cp_bonus: number;
+  description: string;
+}
+
+export interface LiveUnitTracker {
+  warp: number;
+  kills: number;
+  destroyed: boolean;
 }
 
 export interface MatchRecord {
   id: string;
-  created_by: string | null;
-  attacker_force_id: string | null;
-  defender_force_id: string | null;
-  attacker_name: string;
-  defender_name: string;
-  attacker_alliance: Alliance;
-  defender_alliance: Alliance;
+  match_code: string;
+  status: "setup" | "live" | "completed";
   phase: number;
   points_cap: number;
-  launch_tower_challenge: boolean;
-  crash_landing_battle: boolean;
+  attacker_force_id: string;
+  defender_force_id: string;
   mission_id: string | null;
-  mission_name: string;
-  mission_layout: string;
-  roll_log: string[];
-  scoring_mode: ScoringMode;
-  attacker_agendas: string[];
-  defender_agendas: string[];
-  status: "setup" | "live" | "post_battle" | "completed";
-  live_state: MatchLiveState;
-  post_battle_summary: Record<string, unknown> | null;
-  created_at: string;
+  mission_snapshot: MissionRecord | null;
+  tile_flags: {
+    munitorum: boolean;
+    comms: boolean;
+    launchTower: boolean;
+    crashLanding: boolean;
+  };
+  attacker_agendas: FactionCrusadeEntry[];
+  defender_agendas: FactionCrusadeEntry[];
+  hotseat_enabled: boolean;
+  attacker_cp: number;
+  defender_cp: number;
+  attacker_primary: number;
+  attacker_secondary: number;
+  defender_primary: number;
+  defender_secondary: number;
+  unit_live_state: Record<string, LiveUnitTracker>;
+  battle_log: string[];
+  victor_force_id: string | null;
 }

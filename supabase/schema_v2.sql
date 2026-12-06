@@ -1,0 +1,292 @@
+-- Armageddon Crusade Tracker v2 Migration & Schema
+-- Safe for existing CrusadeTrackerv1 tables using either user_id or owner_id
+
+create extension if not exists "uuid-ossp";
+
+-- 1. Profiles
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  discord_username text,
+  discord_id text unique,
+  avatar_url text,
+  alliance text default 'Gatebreakers',
+  is_admin boolean default false,
+  created_at timestamptz default now()
+);
+
+-- 2. Crusade Forces (ensure user_id & owner_id exist if table already existed)
+create table if not exists public.crusade_forces (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id) on delete cascade,
+  owner_id uuid references auth.users(id) on delete cascade,
+  name text not null,
+  faction text not null,
+  subfaction text,
+  alliance text not null check (alliance in ('Gatebreakers', 'Marauders', 'Desecrators')),
+  detachments text[] default '{}',
+  detachment_points int default 0,
+  supply_limit int default 1000,
+  rp_bank int default 5,
+  wins int default 0,
+  losses int default 0,
+  battles_played int default 0,
+  faction_notes text,
+  created_at timestamptz default now()
+);
+
+alter table public.crusade_forces add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.crusade_forces add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+
+-- Keep user_id and owner_id synced on insert/update
+create or replace function public.sync_force_owner_cols()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.user_id is null and new.owner_id is not null then
+    new.user_id := new.owner_id;
+  elsif new.owner_id is null and new.user_id is not null then
+    new.owner_id := new.user_id;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_sync_force_owner_cols on public.crusade_forces;
+create trigger trg_sync_force_owner_cols
+before insert or update on public.crusade_forces
+for each row execute function public.sync_force_owner_cols();
+
+update public.crusade_forces
+set user_id = coalesce(user_id, owner_id),
+    owner_id = coalesce(owner_id, user_id);
+
+-- 3. Crusade Units
+create table if not exists public.crusade_units (
+  id uuid primary key default uuid_generate_v4(),
+  force_id uuid not null references public.crusade_forces(id) on delete cascade,
+  name text not null,
+  unit_type text default 'Infantry',
+  faction_keywords text[] default '{}',
+  points int default 0,
+  xp int default 0,
+  rank text default 'Battle-ready',
+  crusade_points int default 0,
+  kills int default 0,
+  battles_survived int default 0,
+  is_warlord boolean default false,
+  is_epic_hero boolean default false,
+  is_titanic boolean default false,
+  is_unbound_adversary boolean default false,
+  battle_honours jsonb default '[]'::jsonb,
+  battle_scars jsonb default '[]'::jsonb,
+  relics jsonb default '[]'::jsonb,
+  equipment_notes text,
+  created_at timestamptz default now()
+);
+
+-- 4. Campaign State & Strategic Tiles
+create table if not exists public.campaign_tiles (
+  id text primary key,
+  name text not null,
+  controlling_alliance text check (controlling_alliance in ('Gatebreakers', 'Marauders', 'Desecrators', null)),
+  effect_text text not null,
+  updated_at timestamptz default now()
+);
+
+-- 5. Hellscape Rules
+create table if not exists public.hellscape_rules (
+  id uuid primary key default uuid_generate_v4(),
+  title text not null,
+  description text not null,
+  phase_min int default 1,
+  created_at timestamptz default now()
+);
+
+-- 6. Armageddon Missions (with Table, Number, Allowed Phases, and Layout Image)
+create table if not exists public.missions (
+  id uuid primary key default uuid_generate_v4(),
+  table_name text not null default 'Table A',
+  mission_number text not null,
+  title text not null,
+  layout_name text,
+  layout_image_url text,
+  briefing text,
+  allowed_phases int[] not null default '{1,2,3,4}',
+  created_at timestamptz default now()
+);
+
+alter table public.missions add column if not exists table_name text not null default 'Table A';
+alter table public.missions add column if not exists mission_number text not null default '1';
+alter table public.missions add column if not exists layout_name text;
+alter table public.missions add column if not exists layout_image_url text;
+alter table public.missions add column if not exists briefing text;
+alter table public.missions add column if not exists allowed_phases int[] not null default '{1,2,3,4}';
+
+-- 7. Core & Faction-Specific Crusade Rules / Agendas / Battle Honours
+create table if not exists public.faction_crusade_entries (
+  id uuid primary key default uuid_generate_v4(),
+  faction text not null default 'Core Armageddon',
+  entry_type text not null check (entry_type in ('Agenda', 'Faction Rule', 'Battle Honour', 'Crusade Relic')),
+  title text not null,
+  unit_filter text default 'Any',
+  cp_bonus int default 1,
+  description text not null,
+  created_at timestamptz default now()
+);
+
+-- 8. Matches (Unique slug/code, persistent hotseat toggle, declared agendas, scores)
+create table if not exists public.matches (
+  id uuid primary key default uuid_generate_v4(),
+  match_code text unique not null,
+  status text not null default 'live' check (status in ('setup', 'live', 'completed')),
+  phase int not null default 1,
+  points_cap int not null default 500,
+  attacker_force_id uuid not null references public.crusade_forces(id) on delete cascade,
+  defender_force_id uuid not null references public.crusade_forces(id) on delete cascade,
+  mission_id uuid references public.missions(id) on delete set null,
+  mission_snapshot jsonb,
+  tile_flags jsonb default '{"munitorum": false, "comms": false, "launchTower": false, "crashLanding": false}'::jsonb,
+  attacker_agendas jsonb default '[]'::jsonb,
+  defender_agendas jsonb default '[]'::jsonb,
+  hotseat_enabled boolean not null default true,
+  attacker_cp int not null default 0,
+  defender_cp int not null default 0,
+  attacker_primary int not null default 0,
+  attacker_secondary int not null default 0,
+  defender_primary int not null default 0,
+  defender_secondary int not null default 0,
+  unit_live_state jsonb default '{}'::jsonb,
+  battle_log jsonb default '[]'::jsonb,
+  victor_force_id uuid references public.crusade_forces(id) on delete set null,
+  created_at timestamptz default now(),
+  completed_at timestamptz
+);
+
+alter table public.matches add column if not exists match_code text;
+alter table public.matches add column if not exists attacker_agendas jsonb default '[]'::jsonb;
+alter table public.matches add column if not exists defender_agendas jsonb default '[]'::jsonb;
+alter table public.matches add column if not exists hotseat_enabled boolean not null default true;
+
+update public.matches
+set match_code = 'arm-' || substr(replace(id::text, '-', ''), 1, 6)
+where match_code is null;
+
+alter table public.matches alter column match_code set not null;
+create unique index if not exists matches_match_code_idx on public.matches (match_code);
+
+-- Enable RLS
+alter table public.profiles enable row level security;
+alter table public.crusade_forces enable row level security;
+alter table public.crusade_units enable row level security;
+alter table public.campaign_tiles enable row level security;
+alter table public.hellscape_rules enable row level security;
+alter table public.missions enable row level security;
+alter table public.faction_crusade_entries enable row level security;
+alter table public.matches enable row level security;
+
+-- Helper function: check if current user is admin
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and is_admin = true
+  );
+$$;
+
+-- Helper function: check if force is linked to current user via user_id/owner_id or a shared match
+create or replace function public.can_view_force(target_force_id uuid)
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select
+    public.is_admin()
+    or exists (
+      select 1 from public.crusade_forces cf
+      where cf.id = target_force_id
+        and (cf.user_id = auth.uid() or cf.owner_id = auth.uid())
+    )
+    or exists (
+      select 1 from public.matches m
+      join public.crusade_forces my_f
+        on (my_f.user_id = auth.uid() or my_f.owner_id = auth.uid())
+      where (m.attacker_force_id = target_force_id and m.defender_force_id = my_f.id)
+         or (m.defender_force_id = target_force_id and m.attacker_force_id = my_f.id)
+    );
+$$;
+
+-- RLS Policies
+drop policy if exists "Profiles readable by authenticated" on public.profiles;
+create policy "Profiles readable by authenticated" on public.profiles
+  for select using (auth.role() = 'authenticated');
+
+drop policy if exists "Profiles self update" on public.profiles;
+create policy "Profiles self update" on public.profiles
+  for update using (auth.uid() = id);
+
+drop policy if exists "Forces visible only to owner, linked match opponent, or admin" on public.crusade_forces;
+create policy "Forces visible only to owner, linked match opponent, or admin" on public.crusade_forces
+  for select using (public.can_view_force(id));
+
+drop policy if exists "Forces insert by owner" on public.crusade_forces;
+create policy "Forces insert by owner" on public.crusade_forces
+  for insert with check (auth.uid() = coalesce(user_id, owner_id));
+
+drop policy if exists "Forces update by owner or linked match or admin" on public.crusade_forces;
+create policy "Forces update by owner or linked match or admin" on public.crusade_forces
+  for update using (public.can_view_force(id));
+
+drop policy if exists "Units visible only via visible force" on public.crusade_units;
+create policy "Units visible only via visible force" on public.crusade_units
+  for select using (public.can_view_force(force_id));
+
+drop policy if exists "Units write via visible force" on public.crusade_units;
+create policy "Units write via visible force" on public.crusade_units
+  for all using (public.can_view_force(force_id));
+
+-- Public/Authenticated read on campaign metadata; admin write
+drop policy if exists "Read campaign_tiles" on public.campaign_tiles;
+create policy "Read campaign_tiles" on public.campaign_tiles for select using (true);
+drop policy if exists "Admin write campaign_tiles" on public.campaign_tiles;
+create policy "Admin write campaign_tiles" on public.campaign_tiles for all using (public.is_admin());
+
+drop policy if exists "Read hellscape_rules" on public.hellscape_rules;
+create policy "Read hellscape_rules" on public.hellscape_rules for select using (true);
+drop policy if exists "Admin write hellscape_rules" on public.hellscape_rules;
+create policy "Admin write hellscape_rules" on public.hellscape_rules for all using (public.is_admin());
+
+drop policy if exists "Read missions" on public.missions;
+create policy "Read missions" on public.missions for select using (true);
+drop policy if exists "Admin write missions" on public.missions;
+create policy "Admin write missions" on public.missions for all using (public.is_admin());
+
+drop policy if exists "Read faction_crusade_entries" on public.faction_crusade_entries;
+create policy "Read faction_crusade_entries" on public.faction_crusade_entries for select using (true);
+drop policy if exists "Admin write faction_crusade_entries" on public.faction_crusade_entries;
+create policy "Admin write faction_crusade_entries" on public.faction_crusade_entries for all using (public.is_admin());
+
+drop policy if exists "Matches readable by participants or admin" on public.matches;
+create policy "Matches readable by participants or admin" on public.matches
+  for select using (
+    public.is_admin()
+    or public.can_view_force(attacker_force_id)
+    or public.can_view_force(defender_force_id)
+  );
+
+drop policy if exists "Matches insert by authenticated" on public.matches;
+create policy "Matches insert by authenticated" on public.matches
+  for insert with check (auth.role() = 'authenticated');
+
+drop policy if exists "Matches update by participants or admin" on public.matches;
+create policy "Matches update by participants or admin" on public.matches
+  for update using (
+    public.is_admin()
+    or public.can_view_force(attacker_force_id)
+    or public.can_view_force(defender_force_id)
+  );
