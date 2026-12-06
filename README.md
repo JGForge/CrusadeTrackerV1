@@ -1,4 +1,4 @@
-# Armageddon Crusade Tracker v2.9 (Warhammer 40,000 11th Edition)
+# Armageddon Crusade Tracker v2.10 (Warhammer 40,000 11th Edition)
 
 App-router Next.js + Tailwind v4 + Supabase tracker for the Armageddon Crusade.
 
