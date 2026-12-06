@@ -1,19 +1,15 @@
 export type Alliance = "Gatebreakers" | "Marauders" | "Desecrators";
 
-export type ScoringMode = "fixed" | "tactical" | "primary" | string;
-
-export type ActiveTab =
-  | "overview"
-  | "forces"
-  | "setup"
-  | "live"
-  | "postbattle"
-  | "admin";
+export type CrusadeRank =
+  | "Battle-ready"
+  | "Blooded"
+  | "Battle-hardened"
+  | "Heroic"
+  | "Legendary"
+  | string;
 
 export interface Profile {
   id: string;
-  /** Primary display field used by SPA components */
-  display_name?: string | null;
   discord_username: string | null;
   discord_id: string | null;
   avatar_url: string | null;
@@ -34,18 +30,12 @@ export interface CampaignAgendaItem {
   description: string;
 }
 
+/** Global campaign phase row (optional table; see schema_v2_1_campaign_state.sql) */
 export interface CampaignState {
   id: number;
   campaign_name: string;
   current_phase: number;
   final_conflict_active: boolean;
-  /** Optional — tile ownership lives on campaign_tiles in schema_v2 */
-  munitorium_owner?: Alliance | null;
-  comms_center_owner?: Alliance | null;
-  launch_tower_owner?: Alliance | null;
-  crash_landing_owner?: Alliance | null;
-  hellscape_rules?: HellscapeRuleItem[];
-  agendas?: CampaignAgendaItem[];
   updated_at?: string;
 }
 
@@ -54,21 +44,14 @@ export interface CrusadeForce {
   user_id?: string;
   owner_id: string;
   name: string;
-  force_name?: string;
   faction: string;
   subfaction: string | null;
   alliance: Alliance;
   detachments: string[];
   detachment_points: number;
   supply_limit: number;
-  /** Canonical column in schema_v2 */
   rp_bank: number;
-  /** Alias used by SPA ForceManager / PostBattleWizard */
-  requisition_points?: number;
-  /** Canonical column */
   wins: number;
-  /** Alias used by SPA components */
-  victories?: number;
   losses: number;
   battles_played: number;
   faction_notes: string | null;
@@ -86,11 +69,7 @@ export interface CrusadeUnit {
   name: string;
   unit_type: string;
   faction_keywords: string[];
-  /** Alias used by SPA components */
-  keywords?: string[];
   points: number;
-  /** Alias used by SPA components */
-  total_pts?: number;
   xp: number;
   rank: string;
   crusade_points: number;
@@ -106,9 +85,6 @@ export interface CrusadeUnit {
   equipment_notes: string | null;
 }
 
-/** Alias preferred by SPA components (ForceManager, PostBattleWizard, etc.) */
-export type UnitRecord = CrusadeUnit;
-
 export interface MissionRecord {
   id: string;
   table_name: string;
@@ -118,7 +94,6 @@ export interface MissionRecord {
   layout_image_url: string | null;
   briefing: string | null;
   allowed_phases: number[];
-  /** Optional roll code used by mission roller */
   roll_code?: string;
   phase?: number;
 }
@@ -137,29 +112,6 @@ export interface LiveUnitTracker {
   warp: number;
   kills: number;
   destroyed: boolean;
-}
-
-/** Richer live-unit shape used by LiveTableCompanion */
-export interface LiveUnitState {
-  unitId: string;
-  name?: string;
-  warpCounters: number;
-  kills: number;
-  destroyed: boolean;
-  isUnboundAdversary?: boolean;
-  forceSide?: "attacker" | "defender";
-}
-
-export interface MatchLiveState {
-  units: Record<string, LiveUnitState>;
-  attackerPrimary: number;
-  attackerSecondary: number;
-  defenderPrimary: number;
-  defenderSecondary: number;
-  attackerCp: number;
-  defenderCp: number;
-  events?: string[];
-  hotseatEnabled?: boolean;
 }
 
 export interface MatchRecord {
@@ -188,9 +140,6 @@ export interface MatchRecord {
   defender_primary: number;
   defender_secondary: number;
   unit_live_state: Record<string, LiveUnitTracker>;
-  /** SPA live table shape */
-  live_state?: MatchLiveState | null;
-  scoring_mode?: ScoringMode | null;
   battle_log: string[];
   victor_force_id: string | null;
   created_at?: string;

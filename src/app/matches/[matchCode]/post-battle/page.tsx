@@ -86,7 +86,7 @@ export default function PostBattlePage() {
   }
 
   const calcEarnedXp = (unit: CrusadeUnit, isMfg: boolean) => {
-    const live = match.unit_live_state?.[unit.id] || { kills: 0, destroyed: false };
+    const live = match.unit_live_state?.[unit.id] || { warp: 0, kills: 0, destroyed: false };
     const survivedXp = live.destroyed ? 0 : 1;
     const killXp = Math.floor((live.kills || 0) / 3);
     const mfgXp = isMfg ? 3 : 0;
@@ -111,7 +111,7 @@ export default function PostBattlePage() {
         const earned = calcEarnedXp(u, u.id === mfgId);
         const newXp = (u.xp || 0) + earned;
         const newRank = getRankForXp(newXp);
-        const live = match.unit_live_state?.[u.id] || { kills: 0, destroyed: false };
+        const live = match.unit_live_state?.[u.id] || { warp: 0, kills: 0, destroyed: false };
         const newAward = selectedAwards[u.id];
 
         const nextHonours = [...(u.battle_honours || [])];
