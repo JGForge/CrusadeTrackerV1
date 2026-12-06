@@ -1,4 +1,4 @@
-# Armageddon Crusade Tracker v2.4 (Warhammer 40,000 11th Edition)
+# Armageddon Crusade Tracker v2.5 (Warhammer 40,000 11th Edition)
 
 Multi-page Next.js + Tailwind CSS v4 + Supabase Crusade campaign tracker for Armageddon.
 

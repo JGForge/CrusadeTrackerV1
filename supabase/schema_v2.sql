@@ -1,4 +1,4 @@
--- Armageddon Crusade Tracker v2.4 Migration & Schema
+-- Armageddon Crusade Tracker v2.5 Migration & Schema
 -- Safe for existing CrusadeTrackerv1 tables using either user_id or owner_id
 
 create extension if not exists "uuid-ossp";
