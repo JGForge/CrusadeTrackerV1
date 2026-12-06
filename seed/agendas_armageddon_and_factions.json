@@ -1,0 +1,149 @@
+{
+  "format": "armageddon-crusade-tracker-agendas-v1",
+  "entries": [
+    {
+      "faction": "Core Armageddon",
+      "entry_type": "Agenda",
+      "title": "Assassinate",
+      "unit_filter": "Any",
+      "cp_bonus": 0,
+      "description": "Each time a model from your Crusade army destroys an enemy CHARACTER unit, that model's unit gains 2XP. If the destroyed unit is a WARLORD, EPIC HERO, or UNBOUND ADVERSARIES CHARACTER, gain an additional 2XP. At the end of the battle, if the enemy WARLORD is destroyed, gain 1 strategic point."
+    },
+    {
+      "faction": "Core Armageddon",
+      "entry_type": "Agenda",
+      "title": "Lines of Defence",
+      "unit_filter": "Any",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, select 2 or 3 units from your Crusade army (excluding AIRCRAFT and Battle-shocked units) that are wholly within your deployment zone or controlling an objective marker you control. Each selected unit gains 2XP. If you selected three qualifying units, gain 1 strategic point."
+    },
+    {
+      "faction": "Core Armageddon",
+      "entry_type": "Agenda",
+      "title": "Warp Rites",
+      "unit_filter": "Any",
+      "cp_bonus": 0,
+      "description": "Units from your Crusade army can perform the Warp Rites action (one battle round action) while wholly within range of an objective marker you control. Each time the action is completed, that unit gains 2XP and one Warp Counter. Track completions for post-battle XP."
+    },
+    {
+      "faction": "Core Armageddon",
+      "entry_type": "Agenda",
+      "title": "Cleanse and Purge",
+      "unit_filter": "Any",
+      "cp_bonus": 0,
+      "description": "Each time a unit from your Crusade army destroys an UNBOUND ADVERSARIES unit or a unit that has one or more Warp Counters, that unit gains 1XP (max 2XP per unit from this Agenda). If five or more units from your army gain XP from this Agenda, gain 1 strategic point."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Agenda",
+      "title": "Pursuit of Excellence",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, the ADEPTUS CUSTODES unit from your Crusade army with the lowest XP (choose one if tied) gains 1XP for each of the following that apply: it destroyed one or more enemy units; it is wholly within the enemy deployment zone; it controls an objective marker."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Agenda",
+      "title": "Judgement Delivered",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, if there are no models from your opponent's Crusade army remaining on the battlefield, each ADEPTUS CUSTODES unit from your Crusade army that is on the battlefield gains 2XP."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Agenda",
+      "title": "Unto the Dark Cells",
+      "unit_filter": "Adeptus Custodes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, if you control more objective markers in No Man's Land than your opponent, select up to three ADEPTUS CUSTODES units within range of objective markers in No Man's Land that you control. Each selected unit gains 2XP."
+    },
+    {
+      "faction": "Adeptus Custodes",
+      "entry_type": "Agenda",
+      "title": "Great Tithe",
+      "unit_filter": "Anathema Psykana",
+      "cp_bonus": 0,
+      "description": "Each time an enemy PSYKER unit is destroyed by an ANATHEMA PSYKANA unit from your Crusade army, that ANATHEMA PSYKANA unit gains 2XP."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "Show Them How We Fight",
+      "unit_filter": "Wolf Guard",
+      "cp_bonus": 0,
+      "description": "Each time an enemy unit is destroyed by a WOLF GUARD unit from your Crusade army, select one friendly BLOOD CLAWS unit within 6\" of that WOLF GUARD unit; that BLOOD CLAWS unit gains 1XP."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "Savage Fury",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "Each time an enemy unit is destroyed by a melee attack made by a SPACE WOLVES unit from your Crusade army, that SPACE WOLVES unit gains 1XP. A unit cannot gain more than 3XP from this Agenda during the battle."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "Howls of Vengeance",
+      "unit_filter": "Space Wolves",
+      "cp_bonus": 0,
+      "description": "If a SPACE WOLVES unit from your Crusade army is destroyed, mark the enemy unit that destroyed it. If that enemy unit is later destroyed by a SPACE WOLVES unit from your army, the destroying unit gains 2XP."
+    },
+    {
+      "faction": "Space Wolves",
+      "entry_type": "Agenda",
+      "title": "Lead by Example",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, select up to three ADEPTUS ASTARTES units from your Crusade army that are wholly within your opponent's deployment zone. Each selected unit gains 2XP."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Agenda",
+      "title": "Angels of Death",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, if there are no enemy units on the battlefield, each ADEPTUS ASTARTES unit from your Crusade army that is on the battlefield gains 2XP."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Agenda",
+      "title": "Know No Fear",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, select up to three ADEPTUS ASTARTES units from your Crusade army that were Battle-shocked at any point and are still on the battlefield. Each selected unit gains 2XP."
+    },
+    {
+      "faction": "Adeptus Astartes",
+      "entry_type": "Agenda",
+      "title": "Codex Discipline",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "At the end of the battle, if you control more objective markers than your opponent, select up to three ADEPTUS ASTARTES units within range of objective markers you control. Each gains 1XP (or 2XP if that unit is BATTLELINE)."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Agenda",
+      "title": "Angels of Death",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Alias of Adeptus Astartes Angels of Death for forces labeled Space Marines. At the end of the battle, if there are no enemy units on the battlefield, each ADEPTUS ASTARTES unit on the battlefield gains 2XP."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Agenda",
+      "title": "Know No Fear",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Alias of Adeptus Astartes Know No Fear for forces labeled Space Marines. Select up to three Astartes units that were Battle-shocked and remain on the battlefield; each gains 2XP."
+    },
+    {
+      "faction": "Space Marines",
+      "entry_type": "Agenda",
+      "title": "Codex Discipline",
+      "unit_filter": "Adeptus Astartes",
+      "cp_bonus": 0,
+      "description": "Alias of Adeptus Astartes Codex Discipline for forces labeled Space Marines."
+    }
+  ]
+}

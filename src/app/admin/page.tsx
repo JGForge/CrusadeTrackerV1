@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Map, BookOpen, ShieldAlert, Flame } from "lucide-react";
+import { Plus, Trash2, Map, BookOpen, ShieldAlert, Flame, Upload, FileJson } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useViewMode } from "@/context/ViewModeContext";
 import { FactionCrusadeEntry, MissionRecord } from "@/types/crusade";
@@ -33,6 +33,11 @@ export default function AdminDbPage() {
   const [campaignName, setCampaignName] = useState("Armageddon Crusade — 11th Edition");
   const [savingCampaign, setSavingCampaign] = useState(false);
   const [campaignMsg, setCampaignMsg] = useState<string | null>(null);
+
+  const [agendaImportJson, setAgendaImportJson] = useState("");
+  const [missionImportJson, setMissionImportJson] = useState("");
+  const [bulkMsg, setBulkMsg] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const loadAll = useCallback(async () => {
     const [{ data: mData }, { data: eData }, { data: csData }] = await Promise.all([
@@ -120,6 +125,81 @@ export default function AdminDbPage() {
   const handleDeleteEntry = async (id: string) => {
     await supabase.from("faction_crusade_entries").delete().eq("id", id);
     loadAll();
+  };
+
+  const handleImportAgendasJson = async () => {
+    if (!agendaImportJson.trim()) {
+      setBulkMsg("Paste agendas JSON first.");
+      return;
+    }
+    setBulkBusy(true);
+    setBulkMsg(null);
+    try {
+      const parsed = JSON.parse(agendaImportJson);
+      const entries = Array.isArray(parsed) ? parsed : parsed.entries;
+      if (!Array.isArray(entries) || entries.length === 0) {
+        throw new Error("Expected { entries: [...] } or a bare array.");
+      }
+      const rows = entries.map((e: Record<string, unknown>) => ({
+        faction: String(e.faction || "Core Armageddon"),
+        entry_type: String(e.entry_type || "Agenda"),
+        title: String(e.title || "").trim(),
+        unit_filter: String(e.unit_filter || "Any"),
+        cp_bonus: Number(e.cp_bonus ?? 0),
+        description: String(e.description || ""),
+      })).filter((r: { title: string }) => r.title);
+      if (rows.length === 0) throw new Error("No valid entries with titles.");
+      const { error } = await supabase.from("faction_crusade_entries").insert(rows);
+      if (error) throw error;
+      setBulkMsg(`Imported ${rows.length} crusade entries (agendas/rules).`);
+      setAgendaImportJson("");
+      loadAll();
+    } catch (err: unknown) {
+      setBulkMsg(err instanceof Error ? err.message : "Agenda import failed.");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const handleImportMissionsJson = async () => {
+    if (!missionImportJson.trim()) {
+      setBulkMsg("Paste missions JSON first.");
+      return;
+    }
+    setBulkBusy(true);
+    setBulkMsg(null);
+    try {
+      const parsed = JSON.parse(missionImportJson);
+      const list = Array.isArray(parsed) ? parsed : parsed.missions;
+      if (!Array.isArray(list) || list.length === 0) {
+        throw new Error("Expected { missions: [...] } or a bare array.");
+      }
+      const rows = list.map((m: Record<string, unknown>) => {
+        const phases = Array.isArray(m.allowed_phases)
+          ? m.allowed_phases.map(Number)
+          : m.phase
+            ? [Number(m.phase)]
+            : [1, 2, 3, 4];
+        return {
+          table_name: String(m.table_name || m.table_type || "Table A"),
+          mission_number: String(m.mission_number || m.roll_code || "11"),
+          title: String(m.title || m.name || "Untitled Mission"),
+          layout_name: m.layout_name != null ? String(m.layout_name) : m.layout != null ? String(m.layout) : null,
+          layout_image_url: m.layout_image_url != null ? String(m.layout_image_url) : null,
+          briefing: m.briefing != null ? String(m.briefing) : null,
+          allowed_phases: phases,
+        };
+      });
+      const { error } = await supabase.from("missions").insert(rows);
+      if (error) throw error;
+      setBulkMsg(`Imported ${rows.length} missions.`);
+      setMissionImportJson("");
+      loadAll();
+    } catch (err: unknown) {
+      setBulkMsg(err instanceof Error ? err.message : "Mission import failed.");
+    } finally {
+      setBulkBusy(false);
+    }
   };
 
   const groupedMissions = missions.reduce<Record<string, MissionRecord[]>>((acc, m) => {
@@ -378,6 +458,66 @@ export default function AdminDbPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-[#14171f] border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+          <Upload className="w-5 h-5 text-amber-400" />
+          <div>
+            <h2 className="text-lg font-bold text-zinc-100">Bulk JSON Import</h2>
+            <p className="text-xs text-zinc-400">
+              Paste seed files from <code className="text-amber-300">/seed/*.json</code> or your own packs.
+              Format docs are in those files&apos; <code className="text-zinc-300">format</code> field.
+            </p>
+          </div>
+        </div>
+        {bulkMsg && (
+          <p className="text-xs text-amber-300 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2">
+            {bulkMsg}
+          </p>
+        )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <FileJson className="w-3.5 h-3.5" /> Agendas / Crusade Entries
+            </h3>
+            <textarea
+              rows={8}
+              value={agendaImportJson}
+              onChange={(e) => setAgendaImportJson(e.target.value)}
+              placeholder='{"format":"armageddon-crusade-tracker-agendas-v1","entries":[{"faction":"Core Armageddon","entry_type":"Agenda","title":"...","unit_filter":"Any","cp_bonus":0,"description":"..."}]}'
+              className="w-full p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-200"
+            />
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={handleImportAgendasJson}
+              className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold text-xs"
+            >
+              {bulkBusy ? "Importing…" : "Import Agendas JSON"}
+            </button>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+              <FileJson className="w-3.5 h-3.5" /> Missions
+            </h3>
+            <textarea
+              rows={8}
+              value={missionImportJson}
+              onChange={(e) => setMissionImportJson(e.target.value)}
+              placeholder='{"format":"armageddon-crusade-tracker-missions-v1","missions":[{"table_name":"Symmetrical","mission_number":"11","title":"...","layout_name":"...","briefing":"...","allowed_phases":[1]}]}'
+              className="w-full p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-200"
+            />
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={handleImportMissionsJson}
+              className="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-zinc-950 font-bold text-xs"
+            >
+              {bulkBusy ? "Importing…" : "Import Missions JSON"}
+            </button>
+          </div>
         </div>
       </section>
 

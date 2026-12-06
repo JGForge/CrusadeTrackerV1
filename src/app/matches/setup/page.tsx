@@ -111,12 +111,26 @@ export default function MatchSetupPage() {
   const defenderForce = forces.find((f) => f.id === defenderId);
 
   const filterAgendasForForce = (force?: CrusadeForce) => {
-    if (!force) return allAgendas;
-    return allAgendas.filter(
-      (a) =>
-        a.faction === "Core Armageddon" ||
-        a.faction.toLowerCase() === force.faction.toLowerCase()
-    );
+    if (!force) return allAgendas.filter((a) => a.faction === "Core Armageddon");
+    const f = force.faction.toLowerCase();
+    // Allow Core Armageddon always, plus exact faction, common aliases, and parent Astartes for chapter forces
+    return allAgendas.filter((a) => {
+      const af = a.faction.toLowerCase();
+      if (af === "core armageddon") return true;
+      if (af === f) return true;
+      // Space Marines / Adeptus Astartes interchange
+      if (
+        (f.includes("space marine") || f.includes("adeptus astartes") || f.includes("ultramarine") || f.includes("blood angel") || f.includes("dark angel")) &&
+        (af === "adeptus astartes" || af === "space marines")
+      ) {
+        return true;
+      }
+      if (f.includes("space wolf") && af === "space wolves") return true;
+      if (f.includes("custod") && af.includes("custod")) return true;
+      // Partial contains either way
+      if (af.includes(f) || f.includes(af)) return true;
+      return false;
+    });
   };
 
   return (

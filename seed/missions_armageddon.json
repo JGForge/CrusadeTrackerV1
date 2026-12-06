@@ -1,0 +1,555 @@
+{
+  "format": "armageddon-crusade-tracker-missions-v1",
+  "missions": [
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "11",
+      "title": "Total Dominion",
+      "layout_name": "Hammer and Anvil: Take and Hold / Disruption",
+      "layout_image_url": null,
+      "briefing": "Contested ash-plains around key relay pylons.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "12",
+      "title": "Empyric Distortion",
+      "layout_name": "Search and Destroy: Disruption / Priority Assets",
+      "layout_image_url": null,
+      "briefing": "Warp rifts tear through industrial ruins.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "13",
+      "title": "Metamorphosis",
+      "layout_name": "Crucible of Battle",
+      "layout_image_url": null,
+      "briefing": "Shifting ash-storms reward aggressive pushes.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "21",
+      "title": "Lighting the Path",
+      "layout_name": "Tipping Point: Priority Assets / Disruption",
+      "layout_image_url": null,
+      "briefing": "Ignite signal beacons across the slag fields.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "22",
+      "title": "Temporal Flux",
+      "layout_name": "Sweeping Engagement",
+      "layout_image_url": null,
+      "briefing": "Chrono-anomalies cycle high-value objectives.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "23",
+      "title": "Offering of Blood",
+      "layout_name": "Search and Destroy",
+      "layout_image_url": null,
+      "briefing": "Close-quarters clashes fueled by blood-tithes.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "31",
+      "title": "Fighting Gravity",
+      "layout_name": "Dawn of War",
+      "layout_image_url": null,
+      "briefing": "Gravity eddies and debris falls test deployments.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Symmetrical",
+      "mission_number": "32",
+      "title": "Seal the Rifts",
+      "layout_name": "Sweeping Engagement",
+      "layout_image_url": null,
+      "briefing": "Close dimensional tears before Unbound pour in.",
+      "allowed_phases": [
+        1
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "11",
+      "title": "Total Dominion",
+      "layout_name": "Hammer and Anvil Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Contested ash-plains around key relay pylons.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "12",
+      "title": "Empyric Distortion",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Warp rifts tear through industrial ruins.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "13",
+      "title": "Metamorphosis",
+      "layout_name": "Crucible of Battle Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Shifting ash-storms reward aggressive pushes.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "21",
+      "title": "Lighting the Path",
+      "layout_name": "Tipping Point Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Ignite signal beacons across the slag fields.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "22",
+      "title": "Temporal Flux",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Chrono-anomalies cycle high-value objectives.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "23",
+      "title": "Offering of Blood",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Close-quarters clashes fueled by blood-tithes.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "31",
+      "title": "Fighting Gravity",
+      "layout_name": "Dawn of War Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Gravity eddies and debris falls test deployments.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "32",
+      "title": "Seal the Rifts",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 2: Close dimensional tears before Unbound pour in.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "11",
+      "title": "Total Dominion",
+      "layout_name": "Hammer and Anvil Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Contested ash-plains around key relay pylons.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "12",
+      "title": "Empyric Distortion",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Warp rifts tear through industrial ruins.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "13",
+      "title": "Metamorphosis",
+      "layout_name": "Crucible of Battle Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Shifting ash-storms reward aggressive pushes.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "21",
+      "title": "Lighting the Path",
+      "layout_name": "Tipping Point Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Ignite signal beacons across the slag fields.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "22",
+      "title": "Temporal Flux",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Chrono-anomalies cycle high-value objectives.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "23",
+      "title": "Offering of Blood",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Close-quarters clashes fueled by blood-tithes.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "31",
+      "title": "Fighting Gravity",
+      "layout_name": "Dawn of War Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Gravity eddies and debris falls test deployments.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "32",
+      "title": "Seal the Rifts",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 3: Close dimensional tears before Unbound pour in.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "11",
+      "title": "Total Dominion",
+      "layout_name": "Hammer and Anvil Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Contested ash-plains around key relay pylons.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "12",
+      "title": "Empyric Distortion",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Warp rifts tear through industrial ruins.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "13",
+      "title": "Metamorphosis",
+      "layout_name": "Crucible of Battle Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Shifting ash-storms reward aggressive pushes.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "21",
+      "title": "Lighting the Path",
+      "layout_name": "Tipping Point Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Ignite signal beacons across the slag fields.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "22",
+      "title": "Temporal Flux",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Chrono-anomalies cycle high-value objectives.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "23",
+      "title": "Offering of Blood",
+      "layout_name": "Search and Destroy Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Close-quarters clashes fueled by blood-tithes.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "31",
+      "title": "Fighting Gravity",
+      "layout_name": "Dawn of War Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Gravity eddies and debris falls test deployments.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table A",
+      "mission_number": "32",
+      "title": "Seal the Rifts",
+      "layout_name": "Sweeping Engagement Layout",
+      "layout_image_url": null,
+      "briefing": "Phase 4: Close dimensional tears before Unbound pour in.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "11",
+      "title": "Ash Wastes Ambush",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Ambush across the ash wastes.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "12",
+      "title": "Hive Sprawl Push",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Push through contested hive outskirts.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "13",
+      "title": "Slag River Crossing",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Force a crossing under fire.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "21",
+      "title": "Relay Capture",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Seize a contested vox-relay.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "22",
+      "title": "Scrapyard Skirmish",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Fight through industrial scrap fields.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "23",
+      "title": "Storm Front",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 2)",
+      "layout_image_url": null,
+      "briefing": "Battle as the empyric storm closes.",
+      "allowed_phases": [
+        2
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "11",
+      "title": "Brazen Bridge",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Assault across a fortified bridgehead.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "12",
+      "title": "Blood and Shadow",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Night-shrouded strike and counter-ambush.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "13",
+      "title": "Breakout",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Breakout from an armored pocket.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "21",
+      "title": "Trail of Blood",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Pursuit through burning wreckage.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "22",
+      "title": "Temporal Raid",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Raid into a time-locked stronghold.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "23",
+      "title": "Veil Between Worlds",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 3)",
+      "layout_image_url": null,
+      "briefing": "Battle along a thinning Warp boundary.",
+      "allowed_phases": [
+        3
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "11",
+      "title": "Final Redoubt",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "Assault the last fortified redoubt.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "12",
+      "title": "Gate of Angels",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "Hold or shatter the angel-gate approaches.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "13",
+      "title": "Fire Wastes Endgame",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "Decisive clash in the Fire Wastes.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "21",
+      "title": "Polar Rift",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "Fight at the edge of the polar rift.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "22",
+      "title": "Hive Spire Duel",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "Vertical war across a hive spire.",
+      "allowed_phases": [
+        4
+      ]
+    },
+    {
+      "table_name": "Table B",
+      "mission_number": "23",
+      "title": "Last Stand",
+      "layout_name": "Asymmetrical Narrative Layout (Phase 4)",
+      "layout_image_url": null,
+      "briefing": "All-or-nothing last stand.",
+      "allowed_phases": [
+        4
+      ]
+    }
+  ]
+}
